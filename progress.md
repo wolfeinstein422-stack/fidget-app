@@ -3,16 +3,16 @@ _Last updated: 1 December 2026_
 
 ## Done
 - Setup: notes, GitHub repo (public), GitHub Pages on, Project instructions saved.
-- F1 App frame and Settings: built, 8 unit tests + phone/computer screen
-  check pass. Waiting for the owner to check it on their Android phone.
+- F1 App frame and Settings: owner-confirmed.
+- F7 Look and feel refresh (style C): built; 10 unit tests + screen
+  check (phone, computer, reduced motion) pass. Waiting for owner's check.
 
 ## Half-done or broken
-- Nothing broken. Real sound and vibration only checked in a test
-  browser; the owner's phone check is still needed.
+- Nothing broken. Real vibration feel only checked in a test browser.
 
 ## Next
-- Owner checks F1's "Done when" list on their phone.
-- Then F2 Bubble wrap: write its Done when / Not included, get OK.
+- Owner checks F7's "Done when" list on their phone.
+- Then F2 Bubble wrap in style C: write its Done when / Not included, get OK.
 
 ## Open questions
 - none

@@ -19,7 +19,11 @@ Format: date · decision. Why.
   it's a web app. Owner's rule. Still ask for a phase close.
 
 ## Sources and licences of outside material
-- none yet
+Ideas only, no code copied (checked 2026-12-01):
+- adamgiebl/neumorphism (BSD-3) — soft raised/pressed shadow style.
+- cipriantitire/tactile-ui-free (MIT) — parts that behave like real objects (odometer counter, pull cord).
+- lochie/web-haptics (MIT) — named vibration patterns (tap, double tap, nudge).
+- samccone/fidgetspin.xyz (MIT) — web fidget spinner; reference for F3.
 
 ## Index of docs/steps/
 - none yet

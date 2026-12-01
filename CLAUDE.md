@@ -49,6 +49,9 @@ costs more than a few tokens.
 - Keep frequently changed data in one small file per module.
 
 ## Tests for this app
+- Owner's rule: while it's a web app, features get light testing and
+  no reviewer by default (don't ask each time). Still ask when closing
+  a phase.
 - Quick group: settings save and load, module registry, each module's
   core logic, plus a short check that the home screen lists all modules.
 - Reference results: none yet.

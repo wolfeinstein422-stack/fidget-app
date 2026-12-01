@@ -10,12 +10,11 @@ _Last updated: 1 December 2026_
 - Nothing broken. Real vibration feel only checked in a test browser.
 
 ## Next
-- F2 Bubble wrap: Done when written in plan.md, waiting for owner's OK
-  and answer on finger-sliding (below). Build on branch f2-bubble-wrap.
+- F2 Bubble wrap: owner approved (with slide-to-pop) 2026-12-01. Build
+  on branch f2-bubble-wrap (already has these notes).
 
 ## Open questions
-- F2: should sliding a finger across the sheet pop every bubble it
-  passes over (like running a thumb over real bubble wrap)?
+- none
 
 ## Reminders
 - none

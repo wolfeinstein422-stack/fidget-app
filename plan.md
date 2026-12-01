@@ -52,6 +52,8 @@ accepted for now
          its number after you close and reopen the app.
       4. "New sheet" gives fresh bubbles; when every bubble is popped,
          a new sheet is offered.
+      5. Sliding a finger across the sheet pops every bubble it passes
+         over, like real bubble wrap; a single tap still pops just one.
     Not included: different bubble sizes, daily stats.
 Accepted for now (owner chose to skip the check): none
 

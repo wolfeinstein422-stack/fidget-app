@@ -20,6 +20,8 @@ Format: date · decision. Why.
 - 2026-12-01 · Style C "Realistic": dark workbench background, glossy
   bubbles, metal knobs, cream cards, rolling counter. Owner's pick from
   mockups/ui-style-options.png. Keep text high-contrast.
+- 2026-12-01 · Bubble wrap: sliding a finger pops every bubble it passes.
+  Owner's choice, like real bubble wrap.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

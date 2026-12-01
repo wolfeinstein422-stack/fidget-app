@@ -6,7 +6,7 @@ owner's hands busy. Some modules suit calm, others suit focus. Look: a
 bit realistic. Sound and vibration on by default, switchable in Settings.
 Devices: Android phone first, computer too. Android app later.
 Technology: plain HTML, CSS and JavaScript, no build step.
-**GitHub:** [to be filled in once the repository exists]
+**GitHub:** wolfeinstein422-stack/fidget-app (public, hosted on GitHub Pages)
 **How Claude works with the owner:** in the Project instructions. If
 they aren't in this session, read `docs/working-rules.md`.
 **Check limit:** 5 features may wait at "passes tests" for the owner's

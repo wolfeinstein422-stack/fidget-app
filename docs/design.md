@@ -14,8 +14,10 @@ ones are easy to add.
 - Ideas for later, not yet planned: per-module tap counts and stats.
 
 ## Look and feel, and devices
-- A bit realistic: objects look and sound like the real thing, with
-  light shading, not cartoonish. Calm, not flashy.
+- Style C "Realistic" (chosen 2026-12-01): dark workbench background,
+  cream raised cards with a picture of each toy, glossy bubbles, metal
+  knobs, rolling odometer counters. Text stays high-contrast.
+  Picture: `mockups/ui-style-options.png` (column C).
 - Android phone first (touch, vibration), also works on a computer.
 
 ## Technology, explained simply

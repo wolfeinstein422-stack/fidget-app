@@ -7,8 +7,8 @@ accepted for now
 ## Done
 - ✅ Phase 0 — Project setup
 
-## Phase 1 — Bubble wrap working on your phone (current; original size: 2 features)
-- F1 [passes tests] App frame and Settings
+## Phase 1 — Bubble wrap working on your phone (current; original size: 2 features; F7 added by owner 2026-12-01)
+- F1 [owner-confirmed] App frame and Settings
     You'll be able to: open the app on your phone, see a home screen of
     modules marked Calm or Focus, and switch sound and vibration on or
     off in Settings (remembered next time).
@@ -24,6 +24,22 @@ accepted for now
          matching modules.
     Not included: the bubble wrap itself (F2), installing to the home
     screen or working offline (Phase 3), dark mode, volume control.
+- F7 [passes tests] Look and feel refresh (style C, Realistic)
+    You'll be able to: use the app in the realistic style you picked,
+    with buttons that press in and spring back, metal switches, shared
+    vibration feels, and a rolling counter.
+    Done when:
+      1. The home screen has the dark workbench background, and the
+         Bubble wrap card is a cream tile with a small picture of glossy
+         bubbles and a green Calm tag.
+      2. Tapping a filter button or a card makes it sink in and spring
+         back, with a light tick of vibration. A "coming soon" card
+         gives a little shake.
+      3. In Settings, each switch slides a metal knob with a click and a
+         short buzz, and "Try it" rolls the counter up by one.
+      4. With your phone's "Remove animations" setting on, nothing
+         bounces or rolls, and everything still works.
+    Not included: dark/light choice, themes, the bubble wrap itself.
 - F2 [pending] Bubble wrap
     You'll be able to: pop realistic bubbles with a pop sound and a
     buzz, see how many you've popped (remembered), and get a fresh sheet.
@@ -43,4 +59,4 @@ Accepted for now (owner chose to skip the check): none
   keyboard and screen reader
 
 ## Later (ideas not yet scheduled; reviewed when a phase closes)
-- none yet
+- none

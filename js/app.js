@@ -2,6 +2,7 @@ import '../modules/index.js';
 import { listModules } from './registry.js';
 import { loadSettings, setSetting } from './settings.js';
 import { playClick, buzz } from './feedback.js';
+import { createOdometer } from './odometer.js';
 
 const FILTER_KEY = 'fidget.filter.v1';
 const $ = (sel) => document.querySelector(sel);
@@ -11,6 +12,12 @@ function getFilter() {
 }
 function setFilter(f) {
   try { localStorage.setItem(FILTER_KEY, f); } catch { /* ignore */ }
+}
+
+function shake(el) {
+  el.classList.remove('shake');
+  void el.offsetWidth; // restart the animation
+  el.classList.add('shake');
 }
 
 function renderHome() {
@@ -30,17 +37,22 @@ function renderHome() {
   }
   for (const m of mods) {
     const card = document.createElement('button');
-    card.className = 'card';
+    card.className = 'card press';
     card.dataset.module = m.id;
-    card.disabled = !m.ready;
-    card.innerHTML = `<span class="card-icon" aria-hidden="true"></span>
+    if (!m.ready) card.dataset.soon = 'true';
+    card.innerHTML = `<span class="card-preview" aria-hidden="true"></span>
       <span class="card-name"></span>
-      <span class="tag tag-${m.category}"></span>
-      ${m.ready ? '' : '<span class="soon">Coming soon</span>'}`;
-    card.querySelector('.card-icon').textContent = m.icon;
+      <span class="card-foot"><span class="tag tag-${m.category}"></span>
+      ${m.ready ? '' : '<span class="soon">Coming soon</span>'}</span>`;
+    const pv = card.querySelector('.card-preview');
+    if (m.preview) pv.innerHTML = m.preview; else pv.textContent = m.icon;
     card.querySelector('.card-name').textContent = m.name;
     card.querySelector('.tag').textContent = m.category === 'calm' ? 'Calm' : 'Focus';
-    if (m.ready && m.open) card.addEventListener('click', () => { location.hash = `#/m/${m.id}`; });
+    card.addEventListener('click', () => {
+      if (m.ready && m.open) { buzz('tap'); location.hash = `#/m/${m.id}`; return; }
+      buzz('nudge');
+      shake(card);
+    });
     grid.append(card);
   }
 }
@@ -59,10 +71,24 @@ function route() {
 }
 
 document.querySelectorAll('[data-filter]').forEach((b) => {
-  b.addEventListener('click', () => { setFilter(b.dataset.filter); renderHome(); });
+  b.addEventListener('click', () => { buzz('tick'); setFilter(b.dataset.filter); renderHome(); });
 });
-$('#set-sound').addEventListener('change', (e) => setSetting('sound', e.target.checked));
-$('#set-vibration').addEventListener('change', (e) => setSetting('vibration', e.target.checked));
-$('#try-it').addEventListener('click', () => { playClick(); buzz(40); });
+function onSwitch(key) {
+  return (e) => {
+    setSetting(key, e.target.checked);
+    playClick(e.target.checked ? 1.1 : 0.8);
+    buzz('tap');
+  };
+}
+$('#set-sound').addEventListener('change', onSwitch('sound'));
+$('#set-vibration').addEventListener('change', onSwitch('vibration'));
+
+const tries = createOdometer($('#try-count'), 4);
+let tryCount = 0;
+$('#try-it').addEventListener('click', () => {
+  playClick();
+  buzz('doubleTap');
+  tries.set(++tryCount);
+});
 window.addEventListener('hashchange', route);
 route();

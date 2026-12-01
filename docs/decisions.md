@@ -17,9 +17,16 @@ Format: date · decision. Why.
   Owner's choice: free hosting needs public code; nothing private in it.
 - 2026-12-01 · Light testing, no reviewer, for features by default while
   it's a web app. Owner's rule. Still ask for a phase close.
+- 2026-12-01 · Style C "Realistic": dark workbench background, glossy
+  bubbles, metal knobs, cream cards, rolling counter. Owner's pick from
+  mockups/ui-style-options.png. Keep text high-contrast.
 
 ## Sources and licences of outside material
-- none yet
+Ideas only, no code copied (checked 2026-12-01):
+- adamgiebl/neumorphism (BSD-3) — soft raised/pressed shadow style.
+- cipriantitire/tactile-ui-free (MIT) — parts that behave like real objects (odometer counter, pull cord).
+- lochie/web-haptics (MIT) — named vibration patterns (tap, double tap, nudge).
+- samccone/fidgetspin.xyz (MIT) — web fidget spinner; reference for F3.
 
 ## Index of docs/steps/
 - none yet

@@ -42,8 +42,11 @@ costs more than a few tokens.
 - Each module lives in its own folder `modules/<name>/` and registers
   itself (name, calm or focus, icon). Adding a module must not need
   changes to other modules.
-- Every sound and vibration goes through the shared settings, so the
-  Settings switches always work in every module.
+- Every sound and vibration goes through `js/feedback.js` (`playClick`,
+  `buzz('tick'|'tap'|'doubleTap'|'thud'|'nudge')`), so Settings always
+  work and every module feels the same.
+- Style C "Realistic": reuse the colours and `.press`/`.knob` classes in
+  `css/style.css`. Respect reduced motion.
 - Saved data stays on the owner's device only (browser storage). No
   accounts, no sending data anywhere.
 - No tools that would block an installable app or Android app later.

@@ -17,6 +17,9 @@ Format: date · decision. Why.
   Owner's choice: free hosting needs public code; nothing private in it.
 - 2026-12-01 · Light testing, no reviewer, for features by default while
   it's a web app. Owner's rule. Still ask for a phase close.
+- 2026-12-01 · Style C "Realistic": dark workbench background, glossy
+  bubbles, metal knobs, cream cards, rolling counter. Owner's pick from
+  mockups/ui-style-options.png. Keep text high-contrast.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

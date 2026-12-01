@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 0 of 5
+Waiting for your check: 1 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -8,10 +8,22 @@ accepted for now
 - ✅ Phase 0 — Project setup
 
 ## Phase 1 — Bubble wrap working on your phone (current; original size: 2 features)
-- F1 [pending] App frame and Settings
+- F1 [passes tests] App frame and Settings
     You'll be able to: open the app on your phone, see a home screen of
     modules marked Calm or Focus, and switch sound and vibration on or
     off in Settings (remembered next time).
+    Done when:
+      1. Opening https://wolfeinstein422-stack.github.io/fidget-app/ on
+         your phone shows the home screen with a "Bubble wrap · Calm"
+         card (it says "coming soon" until F2) and a Settings button.
+      2. In Settings, Sound and Vibration both start On, and the "Try
+         it" button plays a click and buzzes your phone.
+      3. Turn Vibration off, close the app, open it again: it's still
+         off, and "Try it" only clicks.
+      4. The All / Calm / Focus buttons on the home screen show only the
+         matching modules.
+    Not included: the bubble wrap itself (F2), installing to the home
+    screen or working offline (Phase 3), dark mode, volume control.
 - F2 [pending] Bubble wrap
     You'll be able to: pop realistic bubbles with a pop sound and a
     buzz, see how many you've popped (remembered), and get a fresh sheet.

@@ -13,13 +13,14 @@ they aren't in this session, read `docs/working-rules.md`.
 check.
 
 ## Commands
-- Run the app: `npx --yes serve -l 8000 .` then open http://localhost:8000
-  (or `python3 -m http.server 8000`)
-- Quick tests: `node --test tests/quick/`
-- All tests: `node --test tests/`
-- One test file: `node --test tests/path/to/file.test.js`
-- Screen check: `node tests/screens/check.js` (Playwright); on the
-  owner's Android phone: give steps
+- Run the app: `python3 -m http.server 8000`, open http://localhost:8000
+- Quick tests: `sh tests/run.sh quick`
+- All tests: `sh tests/run.sh all && node tests/screens/check.cjs --all`
+- One test file: `sh tests/run.sh tests/quick/settings.test.js`
+- Screen check: `node tests/screens/check.cjs` (phone size; `--all` adds
+  computer). Uses the pre-installed Playwright. On the owner's Android
+  phone: give steps
+- Live app: https://wolfeinstein422-stack.github.io/fidget-app/
 
 ## File map (open other files only when needed)
 | File | What's in it | Read it when... |
@@ -49,6 +50,9 @@ costs more than a few tokens.
 - Keep frequently changed data in one small file per module.
 
 ## Tests for this app
+- Owner's rule: while it's a web app, features get light testing and
+  no reviewer by default (don't ask each time). Still ask when closing
+  a phase.
 - Quick group: settings save and load, module registry, each module's
   core logic, plus a short check that the home screen lists all modules.
 - Reference results: none yet.

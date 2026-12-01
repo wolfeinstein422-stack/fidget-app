@@ -1,0 +1,10 @@
+{
+  "name": "fidget-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "sh tests/run.sh all && node tests/screens/check.cjs --all",
+    "test:quick": "sh tests/run.sh quick",
+    "screens": "node tests/screens/check.cjs"
+  }
+}

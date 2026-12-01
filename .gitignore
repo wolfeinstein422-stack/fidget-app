@@ -1,0 +1,11 @@
+# Private files: never save these
+.env
+.env.*
+*.key
+*.pem
+secrets/
+# Generated files
+node_modules/
+*.log
+test-results/
+.DS_Store

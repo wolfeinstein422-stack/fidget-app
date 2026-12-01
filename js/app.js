@@ -1,5 +1,5 @@
 import '../modules/index.js';
-import { listModules } from './registry.js';
+import { listModules, getModule } from './registry.js';
 import { loadSettings, setSetting } from './settings.js';
 import { playClick, buzz } from './feedback.js';
 import { createOdometer } from './odometer.js';
@@ -63,11 +63,28 @@ function renderSettings() {
   $('#set-vibration').checked = s.vibration;
 }
 
+// Opening a module: the frame gives it an empty area and a back button.
+let closeModule = null;
+function openModule(mod) {
+  $('#module-title').textContent = mod.name;
+  const body = $('#module-body');
+  body.replaceChildren();
+  body.dataset.open = mod.id;
+  const close = mod.open({ body });
+  closeModule = typeof close === 'function' ? close : null;
+}
+
 function route() {
+  if (closeModule) { closeModule(); closeModule = null; }
+  const match = location.hash.match(/^#\/m\/([\w-]+)$/);
+  const mod = match ? getModule(match[1]) : null;
+  const onModule = Boolean(mod?.ready && mod.open);
   const onSettings = location.hash === '#/settings';
-  $('#home').hidden = onSettings;
+  $('#home').hidden = onSettings || onModule;
   $('#settings').hidden = !onSettings;
-  if (onSettings) renderSettings(); else renderHome();
+  $('#module').hidden = !onModule;
+  if (!onModule) { $('#module-body').replaceChildren(); delete $('#module-body').dataset.open; }
+  if (onModule) openModule(mod); else if (onSettings) renderSettings(); else renderHome();
 }
 
 document.querySelectorAll('[data-filter]').forEach((b) => {

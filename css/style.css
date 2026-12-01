@@ -78,6 +78,11 @@ h1 { font-size: 1.6rem; margin: 8px 0; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .counter-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 0; color: var(--muted-light); }
 .note { color: var(--muted-light); font-size: .85rem; text-align: center; margin: 12px 0 0; }
 
+/* A module's own screen: fills the whole screen below the top bar */
+.module-screen { max-width: 1000px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 16px; }
+.module-screen[hidden] { display: none; }
+.module-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
 /* Odometer */
 .odometer { display: inline-flex; gap: 3px; font: 700 1.4rem/1 ui-monospace, "Roboto Mono", monospace; }
 .drum { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.5em; border-radius: 4px;

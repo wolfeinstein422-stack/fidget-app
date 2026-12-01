@@ -22,6 +22,14 @@ Format: date · decision. Why.
   mockups/ui-style-options.png. Keep text high-contrast.
 - 2026-12-01 · Bubble wrap: sliding a finger pops every bubble it passes.
   Owner's choice, like real bubble wrap.
+- 2026-12-01 · Pop sound is made by code (noise burst plus a low thump,
+  pitch varied a little per bubble) in `js/feedback.js` → `playPop`. No
+  sound files to download, and Settings still control it.
+- 2026-12-01 · Modules open on their own full screen: the frame gives
+  them a back button and an empty area; each module brings its own CSS
+  file. Bubble wrap remembers only the total popped, not half-popped
+  sheets (a fresh sheet each visit). Turning the phone redraws the sheet
+  only if nothing on it is popped yet.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

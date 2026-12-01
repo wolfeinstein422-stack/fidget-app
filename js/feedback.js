@@ -50,3 +50,39 @@ export function buzz(feel = 'tap') {
   if (typeof navigator === 'undefined' || !navigator.vibrate) return false;
   return navigator.vibrate(pattern);
 }
+
+// A bubble-wrap pop made by code: a short burst of noise plus a tiny low thump.
+// pitch 1 = normal; vary it a little so every pop sounds slightly different.
+let noise = null;
+export function playPop(pitch = 1) {
+  if (!loadSettings().sound) return false;
+  const ac = audio();
+  if (!ac) return false;
+  if (!noise) {
+    noise = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.06), ac.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  }
+  const t = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noise;
+  const band = ac.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1400 * pitch;
+  band.Q.value = 0.9;
+  const g1 = ac.createGain();
+  g1.gain.setValueAtTime(0.9, t);
+  g1.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  src.connect(band).connect(g1).connect(ac.destination);
+  src.start(t);
+  const osc = ac.createOscillator();
+  const g2 = ac.createGain();
+  osc.frequency.setValueAtTime(220 * pitch, t);
+  osc.frequency.exponentialRampToValueAtTime(70, t + 0.04);
+  g2.gain.setValueAtTime(0.35, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+  osc.connect(g2).connect(ac.destination);
+  osc.start(t);
+  osc.stop(t + 0.05);
+  return true;
+}

@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 0 of 5
+Waiting for your check: 1 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -40,7 +40,7 @@ accepted for now
       4. With your phone's "Remove animations" setting on, nothing
          bounces or rolls, and everything still works.
     Not included: dark/light choice, themes, the bubble wrap itself.
-- F2 [pending] Bubble wrap
+- F2 [passes tests] Bubble wrap
     You'll be able to: pop realistic bubbles with a pop sound and a
     buzz, see how many you've popped (remembered), and get a fresh sheet.
     Done when:

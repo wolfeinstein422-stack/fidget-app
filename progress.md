@@ -8,14 +8,14 @@ _Last updated: 1 December 2026_
 - No GitHub repository yet. No app code yet (waiting for plan OK).
 
 ## Next
-- Owner approves the plan and the online-hosting choice.
-- Create the GitHub repository, push these notes, confirm the backup.
+- Owner approves the plan. (Hosting chosen: public repo + GitHub Pages.)
+- Owner creates the empty public repository `fidget-app` (this session
+  isn't allowed to create one); then push this first version and confirm.
 - Owner pastes the Project instructions; repository added to the Project.
 - Then start F1.
 
 ## Open questions
-- Public repository with free GitHub Pages hosting, or private
-  repository with another free host?
+- none
 
 ## Reminders
 - none

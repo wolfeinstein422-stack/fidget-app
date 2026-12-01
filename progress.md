@@ -4,18 +4,18 @@ _Last updated: 1 December 2026_
 ## Done
 - Setup: notes, GitHub repo (public), GitHub Pages on, Project instructions saved.
 - F1 App frame and Settings: owner-confirmed.
-- F7 Look and feel refresh (style C): built; 10 unit tests + screen
-  check (phone, computer, reduced motion) pass. Waiting for owner's check.
+- F7 Look and feel refresh (style C): owner-confirmed.
 
 ## Half-done or broken
 - Nothing broken. Real vibration feel only checked in a test browser.
 
 ## Next
-- Owner checks F7's "Done when" list on their phone.
-- Then F2 Bubble wrap in style C: write its Done when / Not included, get OK.
+- F2 Bubble wrap: Done when written in plan.md, waiting for owner's OK
+  and answer on finger-sliding (below). Build on branch f2-bubble-wrap.
 
 ## Open questions
-- none
+- F2: should sliding a finger across the sheet pop every bubble it
+  passes over (like running a thumb over real bubble wrap)?
 
 ## Reminders
 - none

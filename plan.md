@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 1 of 5
+Waiting for your check: 0 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -24,7 +24,7 @@ accepted for now
          matching modules.
     Not included: the bubble wrap itself (F2), installing to the home
     screen or working offline (Phase 3), dark mode, volume control.
-- F7 [passes tests] Look and feel refresh (style C, Realistic)
+- F7 [owner-confirmed] Look and feel refresh (style C, Realistic)
     You'll be able to: use the app in the realistic style you picked,
     with buttons that press in and spring back, metal switches, shared
     vibration feels, and a rolling counter.
@@ -43,6 +43,16 @@ accepted for now
 - F2 [pending] Bubble wrap
     You'll be able to: pop realistic bubbles with a pop sound and a
     buzz, see how many you've popped (remembered), and get a fresh sheet.
+    Done when:
+      1. Tapping the Bubble wrap card opens a sheet of glossy bubbles
+         that fills your screen, with a back button.
+      2. Tapping a bubble pops it: it flattens and wrinkles, with a pop
+         sound and a buzz. A popped bubble can't be popped again.
+      3. The "Popped" rolling counter goes up with each pop, and keeps
+         its number after you close and reopen the app.
+      4. "New sheet" gives fresh bubbles; when every bubble is popped,
+         a new sheet is offered.
+    Not included: different bubble sizes, daily stats.
 Accepted for now (owner chose to skip the check): none
 
 ## Phase 2 — More modules (next; original size: 4 features)

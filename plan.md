@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 0 of 5
+Waiting for your check: 1 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -8,7 +8,7 @@ accepted for now
 - ✅ Phase 0 — Project setup
 
 ## Phase 1 — Bubble wrap working on your phone (current; original size: 2 features)
-- F1 [pending] App frame and Settings
+- F1 [passes tests] App frame and Settings
     You'll be able to: open the app on your phone, see a home screen of
     modules marked Calm or Focus, and switch sound and vibration on or
     off in Settings (remembered next time).

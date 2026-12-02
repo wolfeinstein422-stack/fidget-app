@@ -62,6 +62,19 @@ Format: date · decision. Why.
   after turning the phone) and 2 minor ones (odd saved filter; first
   pop after a reload may be silent). The first two are fixed with tests;
   the third is a browser rule, recorded as a known limit.
+- 2026-12-02 · Phase 2 split: owner added 5 spinner extras (F10 shapes
+  with 2 to 6 arms, F11 colours, F12 records and challenges, F13 tilt,
+  F14 several spinners on screen at once). That more than doubled the
+  phase, so Phase 2 is now the spinner and its extras, and switches,
+  sliders and blob moved to Phase 3. Install is Phase 4, Android app
+  Phase 5. F3 stays plain; the extras follow one at a time.
+- 2026-12-02 · Spinner feel (F3): a still finger brakes, a moving one
+  drags; letting go throws it faster than the finger, more for hard
+  flicks. Clicks and ticks only when slow, a quiet whir when fast, so the
+  phone never buzzes nonstop. The whir is a new shared sound in
+  `js/feedback.js` (`createWhir`), and `playClick` got an optional
+  volume. Reduced motion doesn't stop the spinner, since it only moves
+  when flicked. Details: `docs/steps/f3-spinner.md`.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):
@@ -71,4 +84,4 @@ Ideas only, no code copied (checked 2026-12-01):
 - samccone/fidgetspin.xyz (MIT) — web fidget spinner; reference for F3.
 
 ## Index of docs/steps/
-- none yet
+- `f3-spinner.md` — F3 Fidget spinner: feel numbers, sounds, limits

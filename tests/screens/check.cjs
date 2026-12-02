@@ -1,4 +1,4 @@
-// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8 and F9 checks.
+// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9 and F3 checks.
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -368,6 +368,160 @@ function fail(msg) { throw new Error(msg); }
       if (!(await sp.locator('[data-module="bubble-wrap"]').count())) fail('odd saved filter: home screen shows no modules');
       if ((await sp.locator('[data-filter="all"]').getAttribute('aria-pressed')) !== 'true') fail('odd saved filter: All not selected');
       await sc.close();
+    }
+    // F3 Fidget spinner, phone size (and computer with --all)
+    for (const [label, opts] of sizes) {
+      const ctx = await browser.newContext(opts);
+      await ctx.addInitScript(() => { window.__buzz = []; navigator.vibrate = (p) => { window.__buzz.push(p); return true; }; });
+      const page = await ctx.newPage();
+      const buzzes = () => page.evaluate(() => window.__buzz.splice(0));
+      page.on('pageerror', (e) => errors.push(`${label} F3: ${e.message}`));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(`${label} F3: ${m.text()}`); });
+      await page.goto(`http://127.0.0.1:${PORT}/`);
+      const card = page.locator('[data-module="spinner"]');
+      await card.waitFor();
+      if (!/Fidget spinner/.test(await card.innerText()) || !/Calm/.test(await card.innerText())) fail(`${label}: no Calm Fidget spinner card`);
+      if ((await card.locator('svg.pv-spinner').count()) !== 1) fail(`${label}: spinner picture missing on its card`);
+      await card.click();
+      const stage = page.locator('.sp-stage');
+      await stage.waitFor();
+      const rpm = async () => Number(await page.locator('.sp-rpm').innerText());
+      const turns = async () => Number(await page.locator('.sp-odo').getAttribute('aria-label'));
+      const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('fidget.spinner.v1') ?? '{"turns":0}').turns);
+      const centre = async () => { const r = await page.locator('.sp-spinner').boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; };
+      // Drag around the top of the spinner, left to right (clockwise). ms: pause between finger moves.
+      // arc: how far round the finger goes (a hard flick sweeps half a turn quickly).
+      const flick = async (ms, steps = 6, arc = 0.5) => {
+        const [x, y, r] = await centre();
+        await page.mouse.move(x - r * 0.7, y - r * 0.7);
+        await page.mouse.down();
+        for (let i = 1; i <= steps; i++) {
+          const a = -Math.PI * 0.75 + (i / steps) * Math.PI * arc;
+          await page.mouse.move(x + Math.cos(a) * r, y + Math.sin(a) * r);
+          if (ms) await page.waitForTimeout(ms);
+        }
+        await page.mouse.up();
+      };
+      const lay = await page.evaluate(() => {
+        const st = document.querySelector('.sp-stage').getBoundingClientRect(), sp = document.querySelector('.sp-spinner').getBoundingClientRect();
+        return { inside: sp.top >= st.top - 1 && sp.bottom <= st.bottom + 1 && sp.left >= st.left - 1 && sp.right <= st.right + 1,
+          big: sp.width >= Math.min(st.width * 0.8, st.height * 0.8, 500), side: document.documentElement.scrollWidth > innerWidth,
+          tools: document.querySelector('.sp-tools').getBoundingClientRect().height };
+      });
+      if (!lay.inside || !lay.big || lay.side || lay.tools > 70) fail(`${label}: spinner screen layout ${JSON.stringify(lay)}`);
+      if ((await rpm()) !== 0 || (await turns()) !== 0) fail(`${label}: spinner not still at 0 when opened`);
+      // 1. A hard flick spins fast; it keeps going on its own and slows down
+      await flick(0, 5, 1);
+      await page.waitForTimeout(300);
+      const fast = await rpm();
+      if (fast < 300) fail(`${label}: hard flick only reached ${fast} per minute`);
+      await page.waitForTimeout(1500);
+      const later = await rpm();
+      if (!(later > 0 && later < fast)) fail(`${label}: spinner did not coast and slow down (${fast} then ${later})`);
+      if ((await turns()) < 5) fail(`${label}: Turns did not count up (${await turns()})`);
+      const blur = await page.evaluate(() => Number(getComputedStyle(document.querySelector('.sp-blur')).opacity));
+      if (!(blur > 0)) fail(`${label}: no speed blur while fast`);
+      // Fast: no nonstop buzzing
+      await buzzes();
+      await page.waitForTimeout(500);
+      if ((await buzzes()).length) fail(`${label}: phone buzzes while the spinner is fast`);
+      // Press and hold brakes it to a stop
+      const [cx, cy, cr] = await centre();
+      await page.mouse.move(cx + cr * 0.6, cy);
+      await page.mouse.down();
+      await page.waitForTimeout(2500);
+      const held = await rpm();
+      await page.mouse.up();
+      if (held !== 0) fail(`${label}: pressing and holding did not stop it (${held} per minute)`);
+      await page.waitForTimeout(400);
+      if ((await rpm()) !== 0) fail(`${label}: spinner started again after a still finger let go`);
+      const counted = await turns();
+      if ((await saved()) !== counted) fail(`${label}: Turns not saved (${await saved()} saved, ${counted} shown)`);
+      // 2. A gentle flick spins slower than a hard one
+      await flick(60, 8);
+      await page.waitForTimeout(800);
+      const slow = await rpm();
+      if (!(slow > 0 && slow < fast / 2)) fail(`${label}: gentle flick not slower (${slow} vs ${fast})`);
+      // Turning slowly (a push from the keyboard is always the same speed): light ticks you can feel
+      await stage.focus();
+      await page.keyboard.press('Escape');
+      await buzzes();
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(1000);
+      if (!(await buzzes()).includes(8)) fail(`${label}: no light ticks while turning slowly (${await rpm()} per minute)`);
+      // Keyboard: Space gives it a push, Escape stops it
+      await stage.focus();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(300);
+      if ((await rpm()) < 30) fail(`${label}: Space did not spin it`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if ((await rpm()) !== 0) fail(`${label}: Escape did not stop it`);
+      // 3. Remembered after reopening; its own Reset asks first and sets 0
+      const kept = await turns();
+      await page.reload();
+      await stage.waitFor();
+      if ((await turns()) !== kept || kept === 0) fail(`${label}: Turns not remembered after reopening (${await turns()} vs ${kept})`);
+      const miniReset = page.locator('.sp-count').getByRole('button', { name: 'Reset Fidget spinner counter' });
+      await miniReset.click();
+      const ask = page.locator('#module-body .confirm-float');
+      if (!/Fidget spinner.*can't be undone/.test(await ask.innerText())) fail(`${label}: no spinner reset question`);
+      await ask.getByRole('button', { name: 'Reset' }).click();
+      if ((await turns()) !== 0 || (await saved()) !== 0) fail(`${label}: spinner Reset did not set Turns to 0`);
+      // Settings: vibration off means no ticks; Reset counters clears Turns too
+      await stage.focus();
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(1500);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if ((await saved()) < 1) fail(`${label}: Turns not saved before Settings reset`);
+      await page.goto(`http://127.0.0.1:${PORT}/#/settings`);
+      await page.locator('#settings').waitFor();
+      await page.click('#reset-counters');
+      await page.click('#reset-yes');
+      if ((await saved()) !== 0) fail(`${label}: Settings Reset counters did not reset the spinner`);
+      await page.evaluate(() => localStorage.setItem('fidget.settings.v1', JSON.stringify({ sound: false, vibration: false, theme: 'dark', accent: 'yellow' })));
+      await page.goto(`http://127.0.0.1:${PORT}/#/m/spinner`);
+      await page.reload();
+      await stage.waitFor();
+      if ((await turns()) !== 0) fail(`${label}: Turns not 0 after Settings reset`);
+      await stage.focus();
+      await buzzes();
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(1000);
+      const offBuzz = (await buzzes()).filter((p) => p === 8);
+      if (offBuzz.length) fail(`${label}: spinner ticks with vibration off`);
+      // 4. Arms use the accent colour
+      const arm = await page.evaluate(() => getComputedStyle(document.querySelector('.sp-rotor stop')).stopColor);
+      const want = await page.evaluate(() => { const d = document.createElement('div'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent-2'); document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+      if (arm !== want) fail(`${label}: spinner arms not in the accent colour (${arm} vs ${want})`);
+      // Turning the phone: the spinner still fits
+      if (label === 'phone') {
+        const vp = page.viewportSize();
+        await page.setViewportSize({ width: vp.height, height: vp.width });
+        await page.waitForTimeout(300);
+        const turned = await page.evaluate(() => {
+          const st = document.querySelector('.sp-stage').getBoundingClientRect(), sp = document.querySelector('.sp-spinner').getBoundingClientRect();
+          return { inside: sp.top >= st.top - 1 && sp.bottom <= st.bottom + 1 && sp.left >= st.left - 1 && sp.right <= st.right + 1, h: sp.height };
+        });
+        if (!turned.inside || turned.h < 120) fail(`${label}: turned phone: spinner does not fit ${JSON.stringify(turned)}`);
+        await page.setViewportSize(vp);
+      }
+      if (process.argv.includes('--shots') && label === 'phone') {
+        const dir = process.argv[process.argv.indexOf('--shots') + 1];
+        for (const [theme, accent] of [['dark', 'teal'], ['light', 'blue'], ['midnight', 'pink'], ['teal', 'orange']]) {
+          await page.evaluate(([t, a]) => localStorage.setItem('fidget.settings.v1', JSON.stringify({ sound: false, vibration: true, theme: t, accent: a })), [theme, accent]);
+          await page.reload();
+          await stage.waitFor();
+          await page.waitForTimeout(200);
+          await page.screenshot({ path: `${dir}/spinner-${theme}.png` });
+        }
+        await flick(0, 5, 1);
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: `${dir}/spinner-fast.png` });
+      }
+      await ctx.close();
     }
     // Reduced motion: no transitions
     const rctx = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce' });

@@ -9,6 +9,9 @@ test('the real module list includes bubble wrap as calm (core check)', async () 
   assert.ok(ids.includes('bubble-wrap'));
   assert.equal(getModule('bubble-wrap').category, 'calm');
   assert.equal(listModules('focus').some((m) => m.id === 'bubble-wrap'), false);
+  assert.ok(ids.includes('spinner'));
+  assert.equal(getModule('spinner').category, 'calm');
+  assert.equal(typeof getModule('spinner').resetCount, 'function');
 });
 
 test('filters show only matching modules', () => {

@@ -1,13 +1,13 @@
 # plan.md
 
-Waiting for your check: 1 of 5
+Waiting for your check: 0 of 5 (plus the F2 pop fix)
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
 ## Done
 - ✅ Phase 0 — Project setup
 
-## Phase 1 — Bubble wrap working on your phone (current; original size: 2 features; F7 added by owner 2026-12-01)
+## Phase 1 — Bubble wrap working on your phone (current; original size: 2 features; F7 added by owner 2026-12-01; F8, F9 added by owner 2026-12-02, so it is now past half again its size, with the owner's OK)
 - F1 [owner-confirmed] App frame and Settings
     You'll be able to: open the app on your phone, see a home screen of
     modules marked Calm or Focus, and switch sound and vibration on or
@@ -40,7 +40,7 @@ accepted for now
       4. With your phone's "Remove animations" setting on, nothing
          bounces or rolls, and everything still works.
     Not included: dark/light choice, themes, the bubble wrap itself.
-- F2 [passes tests] Bubble wrap
+- F2 [owner-confirmed] Bubble wrap
     You'll be able to: pop realistic bubbles with a pop sound and a
     buzz, see how many you've popped (remembered), and get a fresh sheet.
     Done when:
@@ -55,6 +55,32 @@ accepted for now
       5. Sliding a finger across the sheet pops every bubble it passes
          over, like real bubble wrap; a single tap still pops just one.
     Not included: different bubble sizes, daily stats.
+    - Fix (asked 2026-12-02) [passes tests]: more pop animation and a new
+      popped look. Owner picked style C "snap and tear" from 3 try-it
+      styles: a quick bright snap, then the bubble shows torn open with a
+      jagged rip, turned to a random angle on each bubble.
+- F8 [pending] Counter reset
+    You'll be able to: clear your counters from Settings.
+    Done when:
+      1. Settings has a "Reset counters" button.
+      2. Tapping it asks "Reset all counters? This can't be undone."
+         Cancel leaves your Popped number alone.
+      3. Choosing Reset sets Popped back to 0, and it stays 0 after you
+         close and reopen the app.
+    Not included: resetting one toy at a time, an undo.
+- F9 [pending] Theme and colour
+    You'll be able to: pick a background theme (Dark, Light, Teal or
+    Midnight blue) and an accent colour (Blue, Teal, Green, Yellow,
+    Orange, Red, Pink, Purple, in Material You shades) for buttons,
+    switches and bubbles.
+    Done when:
+      1. Each of the 4 themes changes the background on every screen,
+         and all text stays easy to read.
+      2. Tapping a colour changes the buttons, switches and bubble tint
+         straight away.
+      3. Your choices are still there after you close and reopen the app.
+    Not included: a free colour picker, a theme per toy, matching the
+    phone's own wallpaper colours or dark mode.
 Accepted for now (owner chose to skip the check): none
 
 ## Phase 2 — More modules (next; original size: 4 features)

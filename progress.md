@@ -5,15 +5,15 @@ _Last updated: 1 December 2026_
 - Setup: notes, GitHub repo (public), GitHub Pages on, Project instructions saved.
 - F1 App frame and Settings: owner-confirmed.
 - F7 Look and feel refresh (style C): owner-confirmed.
-- F2 Bubble wrap: built; 5 unit tests + screen check (phone, computer,
-  reduced motion) pass. Waiting for owner's check.
+- F2 Bubble wrap: owner-confirmed 2026-12-02.
 
 ## Half-done or broken
 - Nothing broken. Pop sound and vibration feel only checked in a test
   browser, not on a real phone.
 
 ## Next
-- Owner checks F2's 5 "Done when" checks on their phone.
+- Owner checks the F2 pop fix (style C, torn look at random angles).
+- Then F8 Counter reset, then F9 Theme and colour (plans approved).
 
 ## Open questions
 - none

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCount, saveCount, layoutFor, bubblePos, bubbleAt, pointsBetween, createSheet, MAX_BUBBLES, STORAGE_KEY }
+import { tearSvg, loadCount, saveCount, layoutFor, bubblePos, bubbleAt, pointsBetween, createSheet, MAX_BUBBLES, STORAGE_KEY }
   from '../../modules/bubble-wrap/sheet.js';
 
 function fakeStorage(start = {}) {
@@ -69,4 +69,16 @@ test('a fast slide is filled in so it pops every bubble on the way', () => {
   }
   assert.equal(hit.size, L.cols);
   assert.equal(pointsBetween({ x: 0, y: 0 }, { x: 0, y: 0 }, 10).length, 1);
+});
+
+test('torn look: random angle each time, and stays inside the bubble picture', () => {
+  const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
+  const low = tearSvg(seq([0])), high = tearSvg(seq([0.999]));
+  assert.notEqual(low.turn, high.turn);
+  for (const t of [low, high, tearSvg()]) {
+    assert.ok(t.turn >= 0 && t.turn <= 360);
+    assert.match(t.markup, new RegExp(`rotate\\(${t.turn}deg\\)`));
+    const nums = [...t.markup.matchAll(/points="([^"]+)"/g)].flatMap((m) => m[1].split(/[ ,]/).map(Number));
+    assert.ok(nums.length > 10 && nums.every((n) => n >= 0 && n <= 100), 'points inside 0..100');
+  }
 });

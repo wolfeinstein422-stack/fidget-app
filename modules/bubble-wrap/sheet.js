@@ -91,3 +91,26 @@ export function createSheet(count) {
     get done() { return popped.size === count; },
   };
 }
+
+// The torn-open look of a popped bubble (style C, picked by the owner 2026-12-02):
+// a jagged rip across the top and a curled edge. rand() gives 0..1; the whole
+// tear is turned to a random angle so every popped bubble looks different.
+export function tearSvg(rand = Math.random) {
+  const between = (a, b) => a + rand() * (b - a);
+  const base = between(34, 44);
+  const pts = [];
+  for (let x = 18; x <= 82; x += between(6, 10)) pts.push(`${x.toFixed(1)},${(base + between(-7, 7)).toFixed(1)}`);
+  pts.push(`82,${base.toFixed(1)}`);
+  const rip = pts.join(' ');
+  const turn = Number(between(0, 360).toFixed(1)); // tenths of a degree, so two tears almost never match
+  const b = base.toFixed(1);
+  return {
+    turn,
+    markup: `<svg viewBox="0 0 100 100" aria-hidden="true" style="transform: rotate(${turn}deg)">`
+      + '<circle cx="50" cy="50" r="44" fill="none" stroke="rgba(230,242,246,.55)" stroke-width="4"/>'
+      + `<polygon points="18,${b} ${rip} 70,20 50,12 30,20" fill="rgba(25,40,48,.55)"/>`
+      + `<polyline points="${rip}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linejoin="miter"/>`
+      + `<path d="M30,${(base + 2).toFixed(1)} Q50,${(base + 16).toFixed(1)} 70,${(base + 2).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`
+      + '</svg>',
+  };
+}

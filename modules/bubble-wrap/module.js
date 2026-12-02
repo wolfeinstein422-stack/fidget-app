@@ -1,7 +1,7 @@
 import { registerModule } from '../../js/registry.js';
 import { playPop, playClick, buzz } from '../../js/feedback.js';
 import { createOdometer } from '../../js/odometer.js';
-import { loadCount, saveCount, layoutFor, bubblePos, bubbleAt, pointsBetween, createSheet } from './sheet.js';
+import { loadCount, saveCount, layoutFor, bubblePos, bubbleAt, pointsBetween, createSheet, tearSvg } from './sheet.js';
 
 // This module's own look (glossy bubbles, popped wrinkles).
 if (typeof document !== 'undefined') {
@@ -67,7 +67,13 @@ function open({ body }) {
     const b = bubbles[i];
     b.classList.add('popped');
     b.setAttribute('aria-label', 'Popped bubble');
-    b.style.setProperty('--bw-turn', `${(i * 47) % 360}deg`); // each wrinkle looks different
+    b.insertAdjacentHTML('beforeend', tearSvg().markup); // torn open, at a random angle
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const flash = document.createElement('span');
+      flash.className = 'bw-flash';
+      flash.addEventListener('animationend', () => flash.remove());
+      b.append(flash);
+    }
     playPop(0.85 + Math.random() * 0.3);
     buzz('tap');
     total += 1;

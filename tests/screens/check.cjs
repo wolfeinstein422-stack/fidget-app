@@ -390,12 +390,13 @@ function fail(msg) { throw new Error(msg); }
       const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('fidget.spinner.v1') ?? '{"turns":0}').turns);
       const centre = async () => { const r = await page.locator('.sp-spinner').boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; };
       // Drag around the top of the spinner, left to right (clockwise). ms: pause between finger moves.
-      const flick = async (ms, steps = 6) => {
+      // arc: how far round the finger goes (a hard flick sweeps half a turn quickly).
+      const flick = async (ms, steps = 6, arc = 0.5) => {
         const [x, y, r] = await centre();
         await page.mouse.move(x - r * 0.7, y - r * 0.7);
         await page.mouse.down();
         for (let i = 1; i <= steps; i++) {
-          const a = -Math.PI * 0.75 + (i / steps) * Math.PI * 0.5;
+          const a = -Math.PI * 0.75 + (i / steps) * Math.PI * arc;
           await page.mouse.move(x + Math.cos(a) * r, y + Math.sin(a) * r);
           if (ms) await page.waitForTimeout(ms);
         }
@@ -410,7 +411,7 @@ function fail(msg) { throw new Error(msg); }
       if (!lay.inside || !lay.big || lay.side || lay.tools > 70) fail(`${label}: spinner screen layout ${JSON.stringify(lay)}`);
       if ((await rpm()) !== 0 || (await turns()) !== 0) fail(`${label}: spinner not still at 0 when opened`);
       // 1. A hard flick spins fast; it keeps going on its own and slows down
-      await flick(0);
+      await flick(0, 5, 1);
       await page.waitForTimeout(300);
       const fast = await rpm();
       if (fast < 300) fail(`${label}: hard flick only reached ${fast} per minute`);
@@ -516,7 +517,7 @@ function fail(msg) { throw new Error(msg); }
           await page.waitForTimeout(200);
           await page.screenshot({ path: `${dir}/spinner-${theme}.png` });
         }
-        await flick(0);
+        await flick(0, 5, 1);
         await page.waitForTimeout(200);
         await page.screenshot({ path: `${dir}/spinner-fast.png` });
       }

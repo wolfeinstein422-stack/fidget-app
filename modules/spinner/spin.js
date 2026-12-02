@@ -14,9 +14,11 @@ const STOPPED = 0.05;                // slower than this counts as stopped
 const BRAKE = 5;                     // how hard a still finger brakes
 const GRIP = 15;                     // how closely a moving finger drags the spinner
 const FINGER_STILL = 0.3;            // finger turning slower than this counts as still
-// Letting go: a flick throws the spinner faster than the finger moved, more so for hard flicks.
-const FLICK_GAIN = 2.5;
-const FLICK_BOOST = 15;
+// Letting go: a mild flick keeps about the finger's own speed; harder flicks throw it
+// faster and faster (a hard flick turns the finger about 4 turns a second and reaches top speed).
+// Was 2.5x for every flick, which made even mild flicks very fast on a phone (fixed 2026-12-02).
+const FLICK_BOOST = 2;
+const FLICK_HARD = 20;
 const MIN_FLICK = 0.5;
 // How far back to look when measuring how fast the finger turns, and when it counts as stopped.
 const SAMPLE_MS = 100;
@@ -64,7 +66,7 @@ export function fingerSpeed(samples, now) {
 // The spinner's speed after a flick at this finger speed.
 export function flickSpeed(finger) {
   const f = Number.isFinite(finger) ? finger : 0;
-  return clampSpeed(f * FLICK_GAIN * (1 + Math.abs(f) / FLICK_BOOST));
+  return clampSpeed(f * (1 + FLICK_BOOST * (f / FLICK_HARD) ** 2));
 }
 
 export function createSpin(arms = ARMS) {

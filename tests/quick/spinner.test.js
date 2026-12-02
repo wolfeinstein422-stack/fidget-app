@@ -30,6 +30,17 @@ test('a hard flick coasts about a minute, a gentle one a few seconds, and both s
   assert.equal(gentle.moving, false);
 });
 
+// Bug 2026-12-02 (owner, on their phone): even a mild flick made it spin very fast.
+// A mild flick turns the finger about one turn a second (6 radians a second) or less.
+test('a mild flick spins it slowly, and only a hard flick reaches top speed', () => {
+  for (const finger of [2, 4, 6]) {
+    const perMin = perMinute(flickSpeed(finger));
+    assert.ok(perMin <= 120, `mild flick (${finger}) spins at ${perMin} per minute`);
+  }
+  assert.ok(perMinute(flickSpeed(15)) <= 400, `medium flick spins at ${perMinute(flickSpeed(15))} per minute`);
+  assert.equal(flickSpeed(30), MAX_SPEED);
+});
+
 test('harder flicks spin faster, either way round, never past the top speed', () => {
   const speeds = [1, 3, 8, 15, 30].map(flickSpeed);
   for (let i = 1; i < speeds.length; i++) assert.ok(speeds[i] >= speeds[i - 1]);

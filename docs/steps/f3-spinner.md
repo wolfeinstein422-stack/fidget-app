@@ -9,9 +9,11 @@ Saved data: `fidget.spinner.v1` → `{ "turns": n }` in browser storage.
   per second, like a real bearing. Top speed (25 turns a second, 1,500
   per minute) coasts about a minute; a gentle flick a few seconds.
 - Finger on it: a still finger brakes it (stops in about a second); a
-  moving finger drags it along. Letting go throws it at 2.5× the finger's
-  turning speed, more for hard flicks (gain grows with speed), up to top
-  speed. Lifting a still finger doesn't throw it. Near the very middle
+  moving finger drags it along. Letting go: a mild flick keeps about the
+  finger's own speed; the boost grows with the square of the finger's
+  speed, so a hard flick (about 4 turns a second) reaches top speed.
+  (First version threw every flick at 2.5× or more; the owner found
+  even mild flicks spun very fast on their phone, fixed 2026-12-02.) Lifting a still finger doesn't throw it. Near the very middle
   the finger's angle is ignored, because it jumps about there.
 - Clicks: one per arm passing the top, up to 3.5 turns a second.
   Vibration ticks (8 ms): up to 2.5 turns a second, so the phone never

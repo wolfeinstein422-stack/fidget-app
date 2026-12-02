@@ -1,0 +1,30 @@
+/* Fidget spinner: accent-coloured arms with metal bearings, on a soft tray. Uses the style C colours. */
+.sp-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
+.sp-count { display: flex; align-items: center; gap: 8px; color: var(--muted-light); }
+.sp-count .odometer { font-size: 1.1rem; }
+/* Small labels sit above the numbers, so everything fits on narrow phones */
+.sp-ctr, .sp-speed { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.sp-ctr small, .sp-speed small { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-light); }
+.sp-speed { align-items: flex-end; min-width: 76px; }
+.sp-rpm { font: 700 1.5rem/1.2 ui-monospace, "Roboto Mono", monospace; color: var(--ink-light); font-variant-numeric: tabular-nums; }
+
+/* The tray. "container-type" lets the spinner size itself to the tray's shorter side. */
+.sp-stage { position: relative; flex: 1; min-height: 240px; display: grid; place-items: center; border-radius: 24px;
+  container-type: size; touch-action: none; cursor: grab;
+  background: radial-gradient(circle at 50% 45%, var(--panel-1), var(--panel-2));
+  box-shadow: inset 0 4px 14px rgba(0,0,0,.5), inset 0 -1px 0 var(--panel-hi); }
+.sp-stage:active { cursor: grabbing; }
+.sp-stage:focus-visible { outline: 3px solid #f0b85a; outline-offset: 3px; }
+.sp-spinner { position: relative; width: min(88cqmin, 600px); height: min(88cqmin, 600px); pointer-events: none; }
+.sp-rotor, .sp-blur { position: absolute; inset: 0; }
+.sp-rotor { will-change: transform; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.sp-rotor svg { display: block; width: 100%; height: 100%; }
+/* At speed the arms smear into a see-through disc with a ring where the bearings run */
+.sp-blur { border-radius: 50%; opacity: 0;
+  background:
+    radial-gradient(circle, transparent 0 44%, rgba(190,190,190,.32) 46% 76%, transparent 78%),
+    radial-gradient(circle, rgba(var(--accent-rgb), .7) 0 30%, rgba(var(--accent-rgb), .35) 60%, rgba(var(--accent-rgb), .15) 86%, transparent 88%); }
+.sp-hint { margin: 10px 0 0; text-align: center; color: var(--muted-light); font-size: .9rem; }
+
+/* Home card picture */
+.pv-spinner { height: 70px; width: 70px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }

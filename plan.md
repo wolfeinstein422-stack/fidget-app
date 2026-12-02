@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 0 of 5
+Waiting for your check: 1 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -9,7 +9,7 @@ accepted for now
 - ✅ Phase 1 — Bubble wrap working on your phone: F1 App frame and Settings, F7 Look and feel, F2 Bubble wrap, F8 Counter reset (with a reset in each module), F9 Theme and colour. All owner-confirmed; closed 2026-12-02 after full tests and a reviewer (full details in Git history; Git label `phase-1-done` on commit 1fa3949, added by the owner on GitHub because this session cannot add labels).
 
 ## Phase 2 — Fidget spinner and its extras (current; split 2026-12-02 when 5 spinner extras were added; size: 6 features)
-- F3 [pending] Fidget spinner
+- F3 [passes tests] Fidget spinner
 - F10 [pending] Spinner shapes, including 2 to 6 arms
 - F11 [pending] Spinner colours (its own colour and finish)
 - F12 [pending] Spinner records and challenges

@@ -1,0 +1,35 @@
+# F3 Fidget spinner — build details
+
+Files: `modules/spinner/spin.js` (logic and numbers to tweak),
+`module.js` (screen, touch, sound), `spinner.css` (look).
+Saved data: `fidget.spinner.v1` → `{ "turns": n }` in browser storage.
+
+## How the feel works
+- Slowing down: a small steady drag (0.33 rad/s²) plus 5% of the speed
+  per second, like a real bearing. Top speed (25 turns a second, 1,500
+  per minute) coasts about a minute; a gentle flick a few seconds.
+- Finger on it: a still finger brakes it (stops in about a second); a
+  moving finger drags it along. Letting go throws it at 2.5× the finger's
+  turning speed, more for hard flicks (gain grows with speed), up to top
+  speed. Lifting a still finger doesn't throw it. Near the very middle
+  the finger's angle is ignored, because it jumps about there.
+- Clicks: one per arm passing the top, up to 3.5 turns a second.
+  Vibration ticks (8 ms): up to 2.5 turns a second, so the phone never
+  buzzes nonstop. From 2 turns a second a quiet whir fades in
+  (`createWhir` in `js/feedback.js`, made from soft noise; follows the
+  Sound setting). Above 4 turns a second the arms blur into a disc.
+- App hidden: the whir stops and the count is saved. A long pause counts
+  as 1/20 of a second, so it carries on where it was when you return.
+- Keyboard: Space or right/up arrow adds one turn a second, left/down
+  the other way, Escape stops.
+- Reduced motion: the spinner still turns, because it only moves when
+  you flick it; nothing moves on its own.
+
+## Limits
+- Speed is measured from the last 0.1 s of finger movement; very short
+  flicks on slow phones may give less speed.
+- Sound and vibration can't start until the first touch after a reload
+  (same browser rule as bubble wrap).
+
+## Sources
+- Idea reference only: samccone/fidgetspin.xyz (MIT). No code copied.

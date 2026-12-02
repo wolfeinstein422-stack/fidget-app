@@ -25,8 +25,8 @@ function audio() {
   return ctx;
 }
 
-// A short, soft click made by code (no sound files). pitch 1 = normal.
-export function playClick(pitch = 1) {
+// A short, soft click made by code (no sound files). pitch 1 = normal; volume 1 = normal.
+export function playClick(pitch = 1, volume = 1) {
   if (!loadSettings().sound) return false;
   const ac = audio();
   if (!ac) return false;
@@ -36,7 +36,7 @@ export function playClick(pitch = 1) {
   osc.type = 'triangle';
   osc.frequency.setValueAtTime(1800 * pitch, t);
   osc.frequency.exponentialRampToValueAtTime(400 * pitch, t + 0.04);
-  gain.gain.setValueAtTime(0.25, t);
+  gain.gain.setValueAtTime(0.25 * Math.max(0.01, Math.min(1, volume)), t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
   osc.connect(gain).connect(ac.destination);
   osc.start(t);
@@ -85,4 +85,49 @@ export function playPop(pitch = 1) {
   osc.start(t);
   osc.stop(t + 0.05);
   return true;
+}
+
+// A quiet, steady whir (like a fast spinner's bearing), made by code from soft noise.
+// set(level, pitch): level 0 = silent, 1 = loudest (still quiet). Checks the Sound setting
+// every time, so switching sound off silences it. stop(): silence it and free it.
+export function createWhir() {
+  let nodes = null;
+  function start(ac) {
+    const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const band = ac.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 1.2;
+    const gain = ac.createGain();
+    gain.gain.value = 0;
+    src.connect(band).connect(gain).connect(ac.destination);
+    src.start();
+    return { ac, src, band, gain };
+  }
+  return {
+    set(level, pitch = 1) {
+      const want = loadSettings().sound ? Math.max(0, Math.min(1, Number(level) || 0)) : 0;
+      if (!nodes) {
+        if (want === 0) return false;
+        const ac = audio();
+        if (!ac) return false;
+        nodes = start(ac);
+      }
+      const t = nodes.ac.currentTime;
+      nodes.gain.gain.setTargetAtTime(want * 0.08, t, 0.08);
+      nodes.band.frequency.setTargetAtTime(500 * Math.max(0.5, Math.min(3, pitch)), t, 0.1);
+      return want > 0;
+    },
+    stop() {
+      if (!nodes) return;
+      const { ac, src, gain } = nodes;
+      nodes = null;
+      gain.gain.setTargetAtTime(0, ac.currentTime, 0.03);
+      try { src.stop(ac.currentTime + 0.2); } catch { /* already stopped */ }
+    },
+  };
 }

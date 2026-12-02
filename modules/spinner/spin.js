@@ -1,0 +1,135 @@
+// Fidget spinner logic with no screen code, so it can be tested on its own.
+// Numbers you may want to tweak live at the top. Angles are in radians, speeds in radians per second.
+export const STORAGE_KEY = 'fidget.spinner.v1';
+export const ARMS = 3;
+const TURN = Math.PI * 2;
+
+export const MAX_SPEED = TURN * 25;  // 25 turns a second (1,500 per minute) at most
+// Slowing down, like a real bearing: a small steady drag plus a part that grows with speed.
+// With these, a flick at top speed coasts for about a minute; a gentle one for a few seconds.
+export const DRAG_STEADY = 0.33;     // radians per second, every second
+export const DRAG_SPEED = 0.05;      // fraction of the speed lost every second
+const STOPPED = 0.05;                // slower than this counts as stopped
+// A finger on the spinner: still = it brakes; moving = the spinner is dragged along.
+const BRAKE = 5;                     // how hard a still finger brakes
+const GRIP = 15;                     // how closely a moving finger drags the spinner
+const FINGER_STILL = 0.3;            // finger turning slower than this counts as still
+// Letting go: a flick throws the spinner faster than the finger moved, more so for hard flicks.
+const FLICK_GAIN = 2.5;
+const FLICK_BOOST = 15;
+const MIN_FLICK = 0.5;
+// How far back to look when measuring how fast the finger turns, and when it counts as stopped.
+const SAMPLE_MS = 100;
+const STALE_MS = 70;
+
+function store(storage) {
+  if (storage) return storage;
+  try { return globalThis.localStorage ?? null; } catch { return null; }
+}
+
+export function loadTurns(storage) {
+  try {
+    const n = JSON.parse(store(storage)?.getItem(STORAGE_KEY) ?? 'null')?.turns;
+    return Number.isInteger(n) && n >= 0 ? n : 0;
+  } catch { return 0; }
+}
+
+export function saveTurns(n, storage) {
+  const clean = Number.isInteger(n) && n >= 0 ? n : 0;
+  try { store(storage)?.setItem(STORAGE_KEY, JSON.stringify({ turns: clean })); } catch { /* full or blocked */ }
+  return clean;
+}
+
+const clampSpeed = (w) => Math.max(-MAX_SPEED, Math.min(MAX_SPEED, Number.isFinite(w) ? w : 0));
+
+// The smallest difference between two angles, from -half a turn to +half a turn.
+export function angleDiff(a, b) {
+  let d = (a - b) % TURN;
+  if (d > Math.PI) d -= TURN;
+  if (d <= -Math.PI) d += TURN;
+  return d;
+}
+
+// How fast the finger is turning around the middle, from recent samples [{t (ms), a (radians, unwrapped)}].
+export function fingerSpeed(samples, now) {
+  if (!samples?.length) return 0;
+  const last = samples[samples.length - 1];
+  if (now - last.t > STALE_MS) return 0; // finger stopped before this moment
+  const recent = samples.filter((s) => last.t - s.t <= SAMPLE_MS);
+  const first = recent[0];
+  const dt = (last.t - first.t) / 1000;
+  return dt >= 0.01 ? (last.a - first.a) / dt : 0;
+}
+
+// The spinner's speed after a flick at this finger speed.
+export function flickSpeed(finger) {
+  const f = Number.isFinite(finger) ? finger : 0;
+  return clampSpeed(f * FLICK_GAIN * (1 + Math.abs(f) / FLICK_BOOST));
+}
+
+export function createSpin(arms = ARMS) {
+  let angle = 0;
+  let speed = 0;
+  let held = false;
+  let finger = 0;
+  let travelled = 0; // total angle turned, either way, not yet counted as whole turns
+  const armStep = TURN / arms;
+
+  return {
+    get angle() { return angle; },
+    get speed() { return speed; },
+    get held() { return held; },
+    get moving() { return held || speed !== 0; },
+    hold() { held = true; finger = 0; },
+    drag(fingerSpeedNow) { finger = Number.isFinite(fingerSpeedNow) ? fingerSpeedNow : 0; },
+    // Let go. A flick that is faster than the spinner (or the other way) sets its new speed.
+    letGo(fingerSpeedNow = 0) {
+      held = false;
+      finger = 0;
+      const throwSpeed = flickSpeed(fingerSpeedNow);
+      if (Math.abs(throwSpeed) < MIN_FLICK) return;
+      if (Math.sign(throwSpeed) !== Math.sign(speed) || Math.abs(throwSpeed) > Math.abs(speed)) speed = throwSpeed;
+    },
+    push(by) { speed = clampSpeed(speed + by); },
+    stop() { speed = 0; },
+    // Move time on by dt seconds. Returns how many whole turns and arm passes happened.
+    step(dt) {
+      const t = Math.max(0, Math.min(0.05, Number(dt) || 0)); // a long pause (hidden app) counts as a short one
+      if (held) {
+        const pull = Math.abs(finger) > FINGER_STILL ? GRIP : BRAKE;
+        speed += (finger - speed) * (1 - Math.exp(-pull * t));
+      }
+      const drag = (DRAG_STEADY + DRAG_SPEED * Math.abs(speed)) * t;
+      speed = Math.sign(speed) * Math.max(0, Math.abs(speed) - drag);
+      if (!held && Math.abs(speed) < STOPPED) speed = 0;
+      speed = clampSpeed(speed);
+      const before = Math.floor(angle / armStep);
+      angle += speed * t;
+      const passes = Math.abs(Math.floor(angle / armStep) - before);
+      if (Math.abs(angle) > TURN * 1e6) angle %= TURN; // keep the number small on very long sessions
+      travelled += Math.abs(speed * t);
+      const turns = Math.floor(travelled / TURN);
+      travelled -= turns * TURN;
+      return { turns, passes };
+    },
+  };
+}
+
+export const turnsPerSecond = (speed) => Math.abs(speed) / TURN;
+export const perMinute = (speed) => Math.round(turnsPerSecond(speed) * 60);
+
+// What you hear and feel at a speed (turns a second): separate clicks and ticks when slow,
+// a quiet whir instead when fast, so the phone never buzzes nonstop.
+export function feelFor(tps) {
+  const s = Math.abs(Number(tps) || 0);
+  return {
+    click: s > 0 && s <= 3.5,          // up to about 10 clicks a second (3 arms)
+    tick: s > 0 && s <= 2.5,           // vibration: up to about 7 ticks a second
+    whir: Math.max(0, Math.min(1, (s - 2) / 10)), // 0 = silent, 1 = loudest (still quiet)
+  };
+}
+
+// How blurred the arms look at a speed (turns a second): 0 = sharp, 1 = a see-through disc.
+export function blurFor(tps) {
+  return Math.max(0, Math.min(1, (Math.abs(Number(tps) || 0) - 4) / 10));
+}

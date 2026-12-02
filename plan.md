@@ -22,4 +22,8 @@ accepted for now
   keyboard and screen reader
 
 ## Later (ideas not yet scheduled; reviewed when a phase closes)
-- none
+- 2026-12-02 · F10 Spinner shapes, including 2 to 6 arms
+- 2026-12-02 · F11 Spinner colours (its own colour and finish)
+- 2026-12-02 · F12 Spinner records and challenges
+- 2026-12-02 · F13 Spin by tilting the phone (needs a short phone test first)
+- 2026-12-02 · F14 Multiple fidgets (owner to say what this means)

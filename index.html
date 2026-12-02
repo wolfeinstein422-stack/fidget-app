@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2a2622">
   <title>Fidget</title>
+  <script>
+    // Put the saved theme and colour on before the page shows, so it doesn't flash.
+    try { const s = JSON.parse(localStorage.getItem('fidget.settings.v1')) || {};
+      if (typeof s.theme === 'string') document.documentElement.dataset.theme = s.theme;
+      if (typeof s.accent === 'string') document.documentElement.dataset.accent = s.accent; } catch (e) { /* defaults */ }
+  </script>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -35,6 +41,24 @@
         <input type="checkbox" role="switch" id="set-vibration" class="switch"></label>
       <button id="try-it" class="try press">Try it</button>
       <p class="counter-row">Tries <span id="try-count"></span></p>
+      <h2 class="sect" id="theme-h">Theme</h2>
+      <div class="themes" role="group" aria-labelledby="theme-h">
+        <button class="theme-sw press" type="button" data-theme-pick="dark" aria-pressed="false"><i></i>Dark</button>
+        <button class="theme-sw press" type="button" data-theme-pick="light" aria-pressed="false"><i></i>Light</button>
+        <button class="theme-sw press" type="button" data-theme-pick="teal" aria-pressed="false"><i></i>Teal</button>
+        <button class="theme-sw press" type="button" data-theme-pick="midnight" aria-pressed="false"><i></i>Midnight blue</button>
+      </div>
+      <h2 class="sect" id="accent-h">Colour</h2>
+      <div class="dots" role="group" aria-labelledby="accent-h">
+        <button class="dot press" type="button" data-accent-pick="blue" aria-label="Blue" title="Blue" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="teal" aria-label="Teal" title="Teal" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="green" aria-label="Green" title="Green" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="yellow" aria-label="Yellow" title="Yellow" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="orange" aria-label="Orange" title="Orange" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="red" aria-label="Red" title="Red" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="pink" aria-label="Pink" title="Pink" aria-pressed="false"></button>
+        <button class="dot press" type="button" data-accent-pick="purple" aria-label="Purple" title="Purple" aria-pressed="false"></button>
+      </div>
       <button id="reset-counters" class="reset press" type="button">Reset counters</button>
       <div id="reset-confirm" class="confirm" role="alertdialog" aria-labelledby="reset-q" hidden>
         <p id="reset-q">Reset all counters? This can't be undone.</p>

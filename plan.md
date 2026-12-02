@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 1 of 5 (plus the F2 pop fix)
+Waiting for your check: 2 of 5 (plus the F2 pop fix and the F8 per-module reset)
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -72,7 +72,15 @@ accepted for now
       3. Choosing Reset sets Popped back to 0, and it stays 0 after you
          close and reopen the app.
     Not included: resetting one toy at a time, an undo.
-- F9 [pending] Theme and colour
+    - Addition (asked 2026-12-02) [passes tests]: replaces "resetting one
+      toy at a time" in Not included. Each module has its own small Reset
+      button next to its counter (owner picked "inside each module").
+      Done when: (1) Bubble wrap shows a Reset next to Popped. (2) It asks
+      "Reset the Bubble wrap counter to 0? This can't be undone."; Cancel
+      keeps the number. (3) Reset sets Popped to 0, the bubbles stay as
+      they are, and it stays 0 after reopening. Settings keeps "Reset
+      counters" for all of them.
+- F9 [passes tests] Theme and colour
     You'll be able to: pick a background theme (Dark, Light, Teal or
     Midnight blue) and an accent colour (Blue, Teal, Green, Yellow,
     Orange, Red, Pink, Purple, in Material You shades) for buttons,
@@ -83,6 +91,11 @@ accepted for now
       2. Tapping a colour changes the buttons, switches and bubble tint
          straight away.
       3. Your choices are still there after you close and reopen the app.
+    Default: Dark theme and Teal colour (the original look).
+    - Fix (found 2026-12-02 while testing F9) [passes tests]: on a slow
+      phone or connection the bubble sheet could come out small, with
+      only a few rows in the middle. It now lays itself out again once
+      its look has loaded.
     Not included: a free colour picker, a theme per toy, matching the
     phone's own wallpaper colours or dark mode.
 Accepted for now (owner chose to skip the check): none

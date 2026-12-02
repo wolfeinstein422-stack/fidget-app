@@ -1,4 +1,4 @@
-// Screen check: opens the app in a phone-sized browser and walks the F1 checks.
+// Screen check: opens the app in a phone-sized browser and walks the F1, F7 and F2 checks.
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -31,17 +31,25 @@ function fail(msg) { throw new Error(msg); }
       const card = page.locator('[data-module="bubble-wrap"]');
       await card.waitFor();
       const text = await card.innerText();
-      if (!/Bubble wrap/.test(text) || !/Calm/.test(text) || !/Coming soon/i.test(text)) fail(`${label}: card text wrong: ${text}`);
+      if (!/Bubble wrap/.test(text) || !/Calm/.test(text) || /Coming soon/i.test(text)) fail(`${label}: card text wrong: ${text}`);
       if (!(await page.getByLabel('Settings').isVisible())) fail(`${label}: no Settings button`);
       // Style C: dark workbench, bubble picture on the card
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundImage);
       if (!/radial-gradient/.test(bg)) fail(`${label}: workbench background missing`);
       if ((await card.locator('.pv-bubbles i').count()) !== 12) fail(`${label}: bubble picture missing`);
-      // Coming-soon card: nudge + shake
+      // Coming-soon card: nudge + shake (a made-up test module, since bubble wrap is now ready)
+      await page.evaluate(async () => {
+        const r = await import('/js/registry.js');
+        r.registerModule({ id: 'test-soon', name: 'Test soon', category: 'calm' });
+      });
+      await page.click('[data-filter="calm"]');
+      const soon = page.locator('[data-module="test-soon"]');
+      if (!/Coming soon/i.test(await soon.innerText())) fail(`${label}: test card not marked coming soon`);
       await buzzes();
-      await card.click();
-      if (!(await card.evaluate((el) => el.classList.contains('shake')))) fail(`${label}: card did not shake`);
+      await soon.click();
+      if (!(await soon.evaluate((el) => el.classList.contains('shake')))) fail(`${label}: card did not shake`);
       if (JSON.stringify(await buzzes()) !== '[[30,40,12]]') fail(`${label}: card did not nudge`);
+      if (!(await page.locator('#home').isVisible())) fail(`${label}: coming-soon card opened something`);
       // No sideways scrolling
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       if (overflow) fail(`${label}: page scrolls sideways`);
@@ -76,8 +84,101 @@ function fail(msg) { throw new Error(msg); }
       if ((await buzzes()).length !== 0) fail(`${label}: switch buzzed while vibration off`);
       await page.click('#set-sound');
       // Back to home
-      await page.getByLabel('Back').click();
+      await page.locator('#settings').getByLabel('Back').click();
       await card.waitFor();
+      await ctx.close();
+    }
+    // F2 Bubble wrap, in a fresh browser for each size (sound and vibration on)
+    for (const [label, opts] of sizes) {
+      const ctx = await browser.newContext(opts);
+      await ctx.addInitScript(() => { window.__buzz = []; navigator.vibrate = (p) => { window.__buzz.push(p); return true; }; });
+      const page = await ctx.newPage();
+      const buzzes = () => page.evaluate(() => window.__buzz.splice(0));
+      page.on('pageerror', (e) => errors.push(`${label} F2: ${e.message}`));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(`${label} F2: ${m.text()}`); });
+      await page.goto(`http://127.0.0.1:${PORT}/`);
+      // 1. Card opens a full-screen sheet with a back button
+      await page.locator('[data-module="bubble-wrap"]').click();
+      const sheet = page.locator('.bw-sheet');
+      await sheet.waitFor();
+      const back = page.locator('#module').getByLabel('Back to home');
+      if (!(await back.isVisible())) fail(`${label}: no back button on bubble wrap`);
+      const bubbles = page.locator('.bw-bubble');
+      const n = await bubbles.count();
+      if (n < 30) fail(`${label}: only ${n} bubbles`);
+      const fit = await page.evaluate(() => {
+        const r = document.querySelector('.bw-frame').getBoundingClientRect();
+        return { bottomGap: innerHeight - r.bottom, sideScroll: document.documentElement.scrollWidth > innerWidth,
+          downScroll: document.documentElement.scrollHeight > innerHeight + 1, width: r.width };
+      });
+      if (fit.bottomGap > 40 || fit.downScroll || fit.sideScroll) fail(`${label}: sheet does not fit the screen ${JSON.stringify(fit)}`);
+      const counter = () => page.locator('.bw-odo').getAttribute('data-value');
+      // 2. Tap pops one: popped look, buzz, no re-pop
+      await buzzes();
+      const first = bubbles.nth(0);
+      if (opts.hasTouch) await first.tap(); else await first.click();
+      if (!(await first.evaluate((el) => el.classList.contains('popped')))) fail(`${label}: tapped bubble did not pop`);
+      if (JSON.stringify(await buzzes()) !== '[15]') fail(`${label}: pop did not buzz once`);
+      if ((await counter()) !== '1') fail(`${label}: counter not 1 after a pop`);
+      if (opts.hasTouch) await first.tap(); else await first.click();
+      if ((await counter()) !== '1' || (await buzzes()).length) fail(`${label}: popped bubble popped again`);
+      if ((await page.locator('.bw-bubble.popped').count()) !== 1) fail(`${label}: a tap popped more than one`);
+      // 5. Sliding along row 2 pops every bubble on it, even when the finger moves fast
+      const cols = await page.evaluate(() => { const t = [...document.querySelectorAll('.bw-bubble')].map((b) => b.offsetTop); return t.filter((y) => y === t[0]).length; });
+      const box = async (i) => bubbles.nth(i).boundingBox();
+      const a = await box(cols * 2), b = await box(cols * 3 - 1);
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 2 });
+      await page.mouse.up();
+      const row = await page.evaluate((c) => [...document.querySelectorAll('.bw-bubble')].slice(c * 2, c * 3).every((el) => el.classList.contains('popped')), cols);
+      if (!row) fail(`${label}: sliding did not pop the whole row`);
+      if ((await counter()) !== String(1 + cols)) fail(`${label}: counter ${await counter()} after slide, wanted ${1 + cols}`);
+      // Moving the mouse without pressing pops nothing
+      const c3 = await box(cols * 4);
+      await page.mouse.move(c3.x + c3.width / 2, c3.y + c3.height / 2);
+      if ((await counter()) !== String(1 + cols)) fail(`${label}: hovering popped a bubble`);
+      // 3. Counter remembered after reopening the app
+      await page.reload();
+      await sheet.waitFor();
+      await page.waitForFunction((v) => document.querySelector('.bw-odo').dataset.value === v, String(1 + cols));
+      // 4. New sheet: fresh bubbles, counter kept
+      if (opts.hasTouch) await page.locator('.bw-tools .bw-new').tap(); else await page.locator('.bw-tools .bw-new').click();
+      if (await page.locator('.bw-bubble.popped').count()) fail(`${label}: New sheet kept popped bubbles`);
+      if ((await counter()) !== String(1 + cols)) fail(`${label}: New sheet reset the counter`);
+      // Pop everything by sliding along each row: "All popped" is offered
+      const rows = Math.ceil(n / cols);
+      for (let r = 0; r < rows; r++) {
+        const s0 = await box(r * cols), s1 = await box(Math.min(n, r * cols + cols) - 1);
+        await page.mouse.move(s0.x + s0.width / 2, s0.y + s0.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(s1.x + s1.width / 2, s1.y + s1.height / 2, { steps: 3 });
+        await page.mouse.up();
+      }
+      if ((await page.locator('.bw-bubble:not(.popped)').count()) !== 0) fail(`${label}: row slides missed some bubbles`);
+      const done = page.locator('.bw-done');
+      await done.waitFor({ state: 'visible' });
+      if ((await counter()) !== String(1 + cols + n)) fail(`${label}: counter wrong after full sheet`);
+      await done.getByRole('button', { name: 'New sheet' }).click();
+      if (await done.isVisible()) fail(`${label}: All popped message stayed`);
+      if (await page.locator('.bw-bubble.popped').count()) fail(`${label}: second sheet not fresh`);
+      // Settings still rule: vibration off means pops don't buzz
+      await page.evaluate(() => localStorage.setItem('fidget.settings.v1', JSON.stringify({ sound: true, vibration: false })));
+      await buzzes();
+      await bubbles.nth(0).click();
+      if ((await buzzes()).length) fail(`${label}: pop buzzed with vibration off`);
+      // Back goes home
+      await back.click();
+      await page.locator('#home').waitFor();
+      if (await page.locator('#module').isVisible()) fail(`${label}: bubble wrap still showing after Back`);
+      if (process.argv.includes('--shots') && label === 'phone') {
+        const dir = process.argv[process.argv.indexOf('--shots') + 1];
+        await page.goto(`http://127.0.0.1:${PORT}/#/m/bubble-wrap`);
+        await sheet.waitFor();
+        for (const i of [3, 4, 10, 11, 12, 20]) await bubbles.nth(i).click();
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${dir}/bubble-wrap.png` });
+      }
       await ctx.close();
     }
     // Reduced motion: no transitions
@@ -87,6 +188,10 @@ function fail(msg) { throw new Error(msg); }
     await rp.locator('[data-module="bubble-wrap"]').waitFor();
     const dur = await rp.evaluate(() => getComputedStyle(document.querySelector('.card')).transitionDuration);
     if (!/^0s/.test(dur)) fail(`reduced motion still animates (${dur})`);
+    await rp.locator('[data-module="bubble-wrap"]').click();
+    await rp.locator('.bw-bubble').first().click();
+    const anim = await rp.evaluate(() => getComputedStyle(document.querySelector('.bw-bubble.popped')).animationName);
+    if (anim !== 'none') fail(`reduced motion: pop still animates (${anim})`);
     if (process.argv.includes('--shots')) {
       const dir = process.argv[process.argv.indexOf('--shots') + 1];
       for (const [name, hash] of [['home', '#/'], ['settings', '#/settings']]) {

@@ -1,0 +1,29 @@
+/* Bubble wrap: a sheet of clear plastic with glossy bubbles. Uses the style C colours. */
+.bw-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; }
+.bw-count { display: flex; align-items: center; gap: 10px; color: var(--muted-light); }
+.bw-count .odometer { font-size: 1.15rem; }
+.bw-new { min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; font: inherit; font-weight: 600; color: #fff;
+  background: linear-gradient(var(--accent-2), var(--accent-1)); box-shadow: 0 3px 0 #1b3631, 0 6px 10px rgba(0,0,0,.45); }
+.bw-new:active { box-shadow: 0 1px 0 #1b3631, 0 2px 4px rgba(0,0,0,.45); }
+
+.bw-frame { position: relative; flex: 1; min-height: 240px; display: grid; place-items: center; padding: 8px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(200,225,232,.38), rgba(140,175,188,.28));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 20px rgba(0,0,0,.5); }
+.bw-sheet { position: relative; touch-action: none; }
+
+.bw-bubble { position: absolute; width: calc(var(--bw-size) * .94); height: calc(var(--bw-size) * .94);
+  margin: calc(var(--bw-size) * .03); padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 34% 28%, #fff 0 10%, rgba(255,255,255,.6) 20%, rgba(215,235,240,.35) 48%, rgba(120,165,182,.6) 100%);
+  box-shadow: 0 4px 6px rgba(0,0,0,.35), inset 0 -4px 7px rgba(50,90,110,.4), inset 0 2px 2px rgba(255,255,255,.7); }
+.bw-bubble.popped { cursor: default; transform: scale(.9) rotate(var(--bw-turn, 0deg));
+  background:
+    conic-gradient(from 10deg, rgba(255,255,255,.4), rgba(150,185,195,.15) 9%, rgba(255,255,255,.35) 17%, rgba(150,185,195,.1) 28%,
+      rgba(255,255,255,.3) 40%, rgba(150,185,195,.2) 52%, rgba(255,255,255,.4) 61%, rgba(150,185,195,.1) 74%, rgba(255,255,255,.3) 86%, rgba(150,185,195,.15));
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.3); animation: bw-pop .2s ease-out; }
+@keyframes bw-pop { 0% { transform: scale(1.08) rotate(var(--bw-turn, 0deg)); } 100% { transform: scale(.9) rotate(var(--bw-turn, 0deg)); } }
+
+.bw-done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-radius: 16px; background: rgba(36,33,30,.72); }
+.bw-done[hidden] { display: none; }
+.bw-done p { margin: 0 0 8px; font-size: 1.4rem; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.bw-done .bw-new { min-height: 54px; padding: 0 28px; font-size: 1.1rem; }

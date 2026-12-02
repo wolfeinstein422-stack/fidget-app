@@ -36,9 +36,9 @@ ones are easy to add.
 - No accounts, no personal data, nothing sent off the device.
 
 ## Later phases
-- Phase 3: make it installable (a "progressive web app": add to home
+- Phase 4: make it installable (a "progressive web app": add to home
   screen, opens full screen, works without internet). Tap counts per
   module.
-- Phase 4: Android app, by wrapping the web app so it can go on the
+- Phase 5: Android app, by wrapping the web app so it can go on the
   Play Store. Needs a Google Play developer account (one-off fee) if
   published there.

@@ -18,7 +18,7 @@ _Last updated: 2 December 2026_
   wrap from its card is not affected.
 
 ## Next
-- Phase 2, starting with F3 Fidget spinner, in a fresh thread: write its
+- Phase 2 (spinner and extras), starting with F3 Fidget spinner: write its
   "You'll be able to", "Done when" and "Not included", and get OK.
 
 ## Open questions

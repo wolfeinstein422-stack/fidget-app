@@ -44,3 +44,17 @@ With light testing, or while fixing, check one screen size. With full
 testing, check every size. Wait until the page is ready, not for a
 fixed time. If you can't see the screen where the app runs (such as the
 owner's phone), ask the owner to check, one thing at a time.
+
+## Test link before merging
+For every pull request, give the owner a test link to try it on their
+phone before asking to merge:
+`https://raw.githack.com/wolfeinstein422-stack/fidget-app/<commit>/index.html`
+where `<commit>` is the full id of the pull request's latest commit
+(`git rev-parse HEAD`). Using the commit id (not the branch name) means
+the link always shows exactly that version. After any new push, give a
+new link. Tell the owner that the test link keeps its own saved data
+(settings, counts), separate from the live app, so testing never touches
+their real numbers. raw.githack.com is a free, widely used service that
+shows files from public GitHub repositories as a web page; nothing is
+added to the app. Cloud sessions here can't open it, so ask the owner to
+say if a link doesn't load.

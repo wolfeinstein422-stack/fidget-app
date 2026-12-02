@@ -1,5 +1,5 @@
 import '../modules/index.js';
-import { listModules, getModule } from './registry.js';
+import { listModules, getModule, resetAllCounts } from './registry.js';
 import { loadSettings, setSetting } from './settings.js';
 import { playClick, buzz } from './feedback.js';
 import { createOdometer } from './odometer.js';
@@ -58,6 +58,9 @@ function renderHome() {
 }
 
 function renderSettings() {
+  $('#reset-confirm').hidden = true;
+  $('#reset-counters').hidden = false;
+  $('#reset-done').textContent = '';
   const s = loadSettings();
   $('#set-sound').checked = s.sound;
   $('#set-vibration').checked = s.vibration;
@@ -106,6 +109,29 @@ $('#try-it').addEventListener('click', () => {
   playClick();
   buzz('doubleTap');
   tries.set(++tryCount);
+});
+// Reset counters: ask first, then reset every module's count.
+$('#reset-counters').addEventListener('click', () => {
+  buzz('tap');
+  $('#reset-done').textContent = '';
+  $('#reset-counters').hidden = true;
+  $('#reset-confirm').hidden = false;
+  $('#reset-cancel').focus();
+});
+$('#reset-cancel').addEventListener('click', () => {
+  buzz('tick');
+  $('#reset-confirm').hidden = true;
+  $('#reset-counters').hidden = false;
+  $('#reset-counters').focus();
+});
+$('#reset-yes').addEventListener('click', () => {
+  resetAllCounts();
+  playClick(0.7);
+  buzz('thud');
+  $('#reset-confirm').hidden = true;
+  $('#reset-counters').hidden = false;
+  $('#reset-done').textContent = 'Counters reset to 0.';
+  $('#reset-counters').focus();
 });
 window.addEventListener('hashchange', route);
 route();

@@ -35,6 +35,15 @@
         <input type="checkbox" role="switch" id="set-vibration" class="switch"></label>
       <button id="try-it" class="try press">Try it</button>
       <p class="counter-row">Tries <span id="try-count"></span></p>
+      <button id="reset-counters" class="reset press" type="button">Reset counters</button>
+      <div id="reset-confirm" class="confirm" role="alertdialog" aria-labelledby="reset-q" hidden>
+        <p id="reset-q">Reset all counters? This can't be undone.</p>
+        <div class="confirm-btns">
+          <button id="reset-cancel" class="press" type="button">Cancel</button>
+          <button id="reset-yes" class="press danger" type="button">Reset</button>
+        </div>
+      </div>
+      <p id="reset-done" class="note" role="status"></p>
       <p class="note">Your choices are saved on this device only.</p>
     </div>
   </main>

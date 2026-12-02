@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 0 of 5 (plus the F2 pop fix)
+Waiting for your check: 1 of 5 (plus the F2 pop fix)
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -59,7 +59,11 @@ accepted for now
       popped look. Owner picked style C "snap and tear" from 3 try-it
       styles: a quick bright snap, then the bubble shows torn open with a
       jagged rip, turned to a random angle on each bubble.
-- F8 [pending] Counter reset
+    - Change (asked 2026-12-02) [passes tests]: replaces check 4's "a new
+      sheet is offered". When the last bubble pops, a new sheet slides in
+      straight away with a double buzz, no question; a finger still
+      sliding keeps popping on the new sheet.
+- F8 [passes tests] Counter reset
     You'll be able to: clear your counters from Settings.
     Done when:
       1. Settings has a "Reset counters" button.

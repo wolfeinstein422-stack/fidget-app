@@ -39,6 +39,7 @@ function open({ body }) {
   let layout = null;
   let sheet = null;
   let bubbles = [];
+  let scale = 1; // below 1 when a started sheet is shrunk to fit after the phone turns
 
   function build() {
     const { width, height } = frame.getBoundingClientRect();
@@ -47,6 +48,9 @@ function open({ body }) {
     sheetEl.style.width = `${layout.cols * layout.size + layout.size / 2}px`;
     sheetEl.style.height = `${(layout.rows - 1) * layout.size * 0.88 + layout.size}px`;
     sheetEl.style.setProperty('--bw-size', `${layout.size}px`);
+    scale = 1;
+    sheetEl.style.transform = '';
+    sheetEl.style.margin = '';
     bubbles = [];
     const frag = document.createDocumentFragment();
     for (let i = 0; i < layout.count; i++) {
@@ -100,9 +104,18 @@ function open({ body }) {
     if (hadFocus) bubbles[0].focus();
   }
 
+  // Shrink a started sheet to fit its frame (keeps its popped bubbles). The negative margin
+  // makes the shrunk sheet take up only its shrunk size, so nothing spills off the screen.
+  function fit() {
+    const w = sheetEl.offsetWidth, h = sheetEl.offsetHeight;
+    scale = Math.min(1, (frame.clientWidth - 16) / w, (frame.clientHeight - 16) / h);
+    sheetEl.style.transform = scale < 1 ? `scale(${scale})` : '';
+    sheetEl.style.margin = scale < 1 ? `${(-h * (1 - scale)) / 2}px ${(-w * (1 - scale)) / 2}px` : '';
+  }
+
   function local(e) {
     const r = sheetEl.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
   }
   function popAt(pt) { const i = bubbleAt(pt.x, pt.y, layout); if (i >= 0) pop(i); }
 
@@ -150,11 +163,11 @@ function open({ body }) {
     build();
   }));
 
-  // Turning the phone: only rebuild a sheet that hasn't been touched yet.
+  // Turning the phone: rebuild a sheet that hasn't been touched yet; shrink a started one to fit.
   let resizeTimer = 0;
   const onResize = () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (sheet.left === sheet.count) build(); }, 200);
+    resizeTimer = setTimeout(() => { if (sheet.left === sheet.count) build(); else fit(); }, 200);
   };
   window.addEventListener('resize', onResize);
 

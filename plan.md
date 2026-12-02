@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 2 of 5 (plus the F2 pop fix and the F8 per-module reset)
+Waiting for your check: 1 of 5 (F8, plus the F2 pop fix and new-sheet change)
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -72,7 +72,7 @@ accepted for now
       3. Choosing Reset sets Popped back to 0, and it stays 0 after you
          close and reopen the app.
     Not included: resetting one toy at a time, an undo.
-    - Addition (asked 2026-12-02) [passes tests]: replaces "resetting one
+    - Addition (asked 2026-12-02) [owner-confirmed]: replaces "resetting one
       toy at a time" in Not included. Each module has its own small Reset
       button next to its counter (owner picked "inside each module").
       Done when: (1) Bubble wrap shows a Reset next to Popped. (2) It asks
@@ -80,7 +80,7 @@ accepted for now
       keeps the number. (3) Reset sets Popped to 0, the bubbles stay as
       they are, and it stays 0 after reopening. Settings keeps "Reset
       counters" for all of them.
-- F9 [passes tests] Theme and colour
+- F9 [owner-confirmed] Theme and colour
     You'll be able to: pick a background theme (Dark, Light, Teal or
     Midnight blue) and an accent colour (Blue, Teal, Green, Yellow,
     Orange, Red, Pink, Purple, in Material You shades) for buttons,
@@ -92,7 +92,7 @@ accepted for now
          straight away.
       3. Your choices are still there after you close and reopen the app.
     Default: Dark theme and Teal colour (the original look).
-    - Fix (found 2026-12-02 while testing F9) [passes tests]: on a slow
+    - Fix (found 2026-12-02 while testing F9) [owner-confirmed]: on a slow
       phone or connection the bubble sheet could come out small, with
       only a few rows in the middle. It now lays itself out again once
       its look has loaded.

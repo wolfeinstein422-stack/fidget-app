@@ -10,7 +10,7 @@ const BAR_COLOURS = { dark: '#2a2622', light: '#e8e1d6', teal: '#183b38', midnig
 const $ = (sel) => document.querySelector(sel);
 
 function getFilter() {
-  try { return localStorage.getItem(FILTER_KEY) || 'all'; } catch { return 'all'; }
+  try { const f = localStorage.getItem(FILTER_KEY); return ['all', 'calm', 'focus'].includes(f) ? f : 'all'; } catch { return 'all'; }
 }
 function setFilter(f) {
   try { localStorage.setItem(FILTER_KEY, f); } catch { /* ignore */ }

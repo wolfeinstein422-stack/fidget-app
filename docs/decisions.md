@@ -36,6 +36,11 @@ Format: date · decision. Why.
 - 2026-12-02 · Reset counters: a module that keeps a count gives the
   registry a `resetCount` function; Settings calls them all. The "are you
   sure?" step is part of the page, not a browser pop-up.
+- 2026-12-02 · Test links before merging: owner asked to try pull requests
+  on their phone first. Use raw.githack.com links pinned to the commit
+  (docs/how-to.md → Test link before merging). Free, no setup, nothing
+  added to the app. A preview site built by GitHub would need a settings
+  change and more upkeep, so not chosen for now.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

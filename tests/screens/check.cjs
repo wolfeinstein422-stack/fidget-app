@@ -335,6 +335,40 @@ function fail(msg) { throw new Error(msg); }
       if (fill < 0.8) fail(`slow style file: sheet only fills ${Math.round(fill * 100)}% of the frame`);
       await sc.close();
     }
+    // Bug 2026-12-02 (review): turning the phone after a pop left the old-size sheet spilling off the screen.
+    // The sheet must shrink to fit, the page must not scroll, and a tap must still pop the bubble under it.
+    {
+      const sc = await browser.newContext({ ...devices['Pixel 7'] });
+      const sp = await sc.newPage();
+      await sp.goto(`http://127.0.0.1:${PORT}/#/m/bubble-wrap`);
+      await sp.locator('.bw-sheet').waitFor();
+      await sp.locator('.bw-bubble').nth(0).tap();
+      const vp = sp.viewportSize();
+      await sp.setViewportSize({ width: vp.height, height: vp.width });
+      await sp.waitForTimeout(500);
+      const fit = await sp.evaluate(() => {
+        const f = document.querySelector('.bw-frame').getBoundingClientRect(), s = document.querySelector('.bw-sheet').getBoundingClientRect();
+        return { inside: s.top >= f.top - 1 && s.bottom <= f.bottom + 1 && s.left >= f.left - 1 && s.right <= f.right + 1,
+          scrolls: document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth };
+      });
+      if (!fit.inside || fit.scrolls) fail(`turned phone: sheet does not fit the screen ${JSON.stringify(fit)}`);
+      if ((await sp.locator('.bw-bubble.popped').count()) !== 1) fail('turned phone: popped bubble lost');
+      const target = sp.locator('.bw-bubble').nth(7);
+      await target.tap();
+      if (!(await target.evaluate((el) => el.classList.contains('popped')))) fail('turned phone: tapping a bubble pops a different one');
+      await sc.close();
+    }
+    // Bug 2026-12-02 (review): an odd saved filter showed an empty home screen.
+    {
+      const sc = await browser.newContext({ ...devices['Pixel 7'] });
+      await sc.addInitScript(() => { try { localStorage.setItem('fidget.filter.v1', 'xyz'); } catch {} });
+      const sp = await sc.newPage();
+      await sp.goto(`http://127.0.0.1:${PORT}/`);
+      await sp.locator('#module-grid').waitFor();
+      if (!(await sp.locator('[data-module="bubble-wrap"]').count())) fail('odd saved filter: home screen shows no modules');
+      if ((await sp.locator('[data-filter="all"]').getAttribute('aria-pressed')) !== 'true') fail('odd saved filter: All not selected');
+      await sc.close();
+    }
     // Reduced motion: no transitions
     const rctx = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce' });
     const rp = await rctx.newPage();

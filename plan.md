@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 2 of 5 (plus the F2 pop fix and the F8 per-module reset)
+Waiting for your check: 1 of 5 (F8, plus the F2 pop fix and new-sheet change)
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -22,6 +22,9 @@ accepted for now
          off, and "Try it" only clicks.
       4. The All / Calm / Focus buttons on the home screen show only the
          matching modules.
+    - Fix (found by the Phase 1 review, 2026-12-02) [passes tests]: an
+      odd saved filter no longer shows an empty home screen; it falls
+      back to All.
     Not included: the bubble wrap itself (F2), installing to the home
     screen or working offline (Phase 3), dark mode, volume control.
 - F7 [owner-confirmed] Look and feel refresh (style C, Realistic)
@@ -54,6 +57,10 @@ accepted for now
          a new sheet is offered.
       5. Sliding a finger across the sheet pops every bubble it passes
          over, like real bubble wrap; a single tap still pops just one.
+    - Fix (found by the Phase 1 review, 2026-12-02) [passes tests]:
+      turning the phone after popping left the sheet spilling off the
+      screen. A started sheet now shrinks to fit and keeps its popped
+      bubbles; an untouched sheet is redrawn for the new shape.
     Not included: different bubble sizes, daily stats.
     - Fix (asked 2026-12-02) [passes tests]: more pop animation and a new
       popped look. Owner picked style C "snap and tear" from 3 try-it
@@ -72,7 +79,7 @@ accepted for now
       3. Choosing Reset sets Popped back to 0, and it stays 0 after you
          close and reopen the app.
     Not included: resetting one toy at a time, an undo.
-    - Addition (asked 2026-12-02) [passes tests]: replaces "resetting one
+    - Addition (asked 2026-12-02) [owner-confirmed]: replaces "resetting one
       toy at a time" in Not included. Each module has its own small Reset
       button next to its counter (owner picked "inside each module").
       Done when: (1) Bubble wrap shows a Reset next to Popped. (2) It asks
@@ -80,7 +87,7 @@ accepted for now
       keeps the number. (3) Reset sets Popped to 0, the bubbles stay as
       they are, and it stays 0 after reopening. Settings keeps "Reset
       counters" for all of them.
-- F9 [passes tests] Theme and colour
+- F9 [owner-confirmed] Theme and colour
     You'll be able to: pick a background theme (Dark, Light, Teal or
     Midnight blue) and an accent colour (Blue, Teal, Green, Yellow,
     Orange, Red, Pink, Purple, in Material You shades) for buttons,
@@ -92,7 +99,7 @@ accepted for now
          straight away.
       3. Your choices are still there after you close and reopen the app.
     Default: Dark theme and Teal colour (the original look).
-    - Fix (found 2026-12-02 while testing F9) [passes tests]: on a slow
+    - Fix (found 2026-12-02 while testing F9) [owner-confirmed]: on a slow
       phone or connection the bubble sheet could come out small, with
       only a few rows in the middle. It now lays itself out again once
       its look has loaded.

@@ -9,13 +9,16 @@ _Last updated: 2 December 2026_
   waiting for owner's check.
 - F8 Counter reset: built; tests pass. Waiting for owner's check.
   Addition: a Reset button inside each module (bubble wrap for now).
-- F9 Theme and colour: built; tests pass (4 themes, 8 colours, text
-  contrast checked on every theme). Waiting for owner's check.
+- F9 Theme and colour, and the per-module reset: owner-confirmed.
+- Phase 1 review done (full tests + reviewer); 2 bugs fixed.
 - Fixed: bubble sheet could come out small on a slow connection.
 
 ## Half-done or broken
-- Nothing broken. Pop sound and vibration feel only checked in a test
-  browser, not on a real phone.
+- Nothing broken.
+- Known limit (Phase 1 review): if the app is reloaded while on the
+  bubble wrap screen, the very first pop may be silent and not buzz,
+  because Android Chrome only allows sound and vibration after the
+  first finger lifts. Opening bubble wrap from its card is not affected.
 
 ## Next
 - Owner checks the F2 pop fix, F8 (with the per-module reset) and F9

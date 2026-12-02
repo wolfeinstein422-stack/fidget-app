@@ -1,4 +1,4 @@
-// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9 and F3 checks.
+// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9, F3 and F10 checks.
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -496,6 +496,58 @@ function fail(msg) { throw new Error(msg); }
       const arm = await page.evaluate(() => getComputedStyle(document.querySelector('.sp-rotor stop')).stopColor);
       const want = await page.evaluate(() => { const d = document.createElement('div'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent-2'); document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
       if (arm !== want) fail(`${label}: spinner arms not in the accent colour (${arm} vs ${want})`);
+      // F10 Shapes: the Shape panel picks 3 shapes and 2 to 6 arms, straight away, remembered
+      const shapeBtn = page.locator('.sp-shape-btn');
+      const panel = page.locator('.sp-panel');
+      if (!(await shapeBtn.isVisible()) || (await panel.isVisible())) fail(`${label}: Shape button missing or panel open at first`);
+      if ((await page.evaluate(() => [document.querySelector('.sp-stage').dataset.shape, document.querySelector('.sp-stage').dataset.arms].join())) !== 'classic,3') fail(`${label}: spinner does not start as Classic with 3 arms`);
+      await shapeBtn.click();
+      if (!(await panel.isVisible())) fail(`${label}: Shape did not open the panel`);
+      const pfit = await page.evaluate(() => { const r = document.querySelector('.sp-panel').getBoundingClientRect(); return { bottom: r.bottom <= innerHeight + 1, top: r.top >= 0, side: document.documentElement.scrollWidth > innerWidth, shapeBtn: document.querySelector('.sp-shape-btn').getBoundingClientRect().bottom < r.top }; });
+      if (!pfit.bottom || !pfit.top || pfit.side || !pfit.shapeBtn) fail(`${label}: Shape panel does not fit ${JSON.stringify(pfit)}`);
+      for (const shape of ['classic', 'blade', 'disc']) {
+        await panel.locator(`[data-shape="${shape}"]`).click();
+        for (const n of [2, 3, 4, 5, 6]) {
+          await panel.locator(`[data-arms="${n}"]`).click();
+          const got = await page.evaluate(() => { const st = document.querySelector('.sp-stage'); const sv = document.querySelector('.sp-rotor svg'); const b = sv.getBBox(); return { look: `${st.dataset.shape},${st.dataset.arms}`, inside: b.x >= -160 && b.y >= -160 && b.x + b.width <= 160 && b.y + b.height <= 160 }; });
+          if (got.look !== `${shape},${n}` || !got.inside) fail(`${label}: ${shape} with ${n} arms not shown right ${JSON.stringify(got)}`);
+          if ((await panel.locator('[aria-pressed="true"]').count()) !== 2) fail(`${label}: picked shape and arms not marked`);
+        }
+      }
+      await panel.locator('[data-shape="disc"]').click();
+      await panel.locator('[data-arms="5"]').click();
+      await panel.getByRole('button', { name: 'Done' }).click();
+      if (await panel.isVisible()) fail(`${label}: Done did not close the Shape panel`);
+      // Changing while it spins swaps the shape without stopping it
+      await stage.focus();
+      await page.keyboard.press(' ');
+      await page.keyboard.press(' ');
+      await shapeBtn.click();
+      await panel.locator('[data-shape="blade"]').click();
+      await panel.locator('[data-arms="6"]').click();
+      await page.waitForTimeout(300);
+      if ((await rpm()) < 60) fail(`${label}: changing shape stopped the spinner (${await rpm()} per minute)`);
+      // Touching the spinner puts the panel away
+      const [sx, sy] = await centre();
+      await page.mouse.click(sx, sy + 40);
+      if (await panel.isVisible()) fail(`${label}: touching the spinner did not close the Shape panel`);
+      await page.reload();
+      await stage.waitFor();
+      if ((await page.evaluate(() => [document.querySelector('.sp-stage').dataset.shape, document.querySelector('.sp-stage').dataset.arms].join())) !== 'blade,6') fail(`${label}: shape and arms not remembered`);
+      if (process.argv.includes('--shots') && label === 'phone') {
+        const dir = process.argv[process.argv.indexOf('--shots') + 1];
+        await shapeBtn.click();
+        await panel.locator('[data-shape="classic"]').click();
+        await panel.locator('[data-arms="5"]').click();
+        await page.screenshot({ path: `${dir}/spinner-panel.png` });
+        await panel.getByRole('button', { name: 'Done' }).click();
+        for (const [shape, n] of [['blade', 3], ['disc', 4], ['classic', 6]]) {
+          await page.evaluate(([sh, a]) => localStorage.setItem('fidget.spinner.look.v1', JSON.stringify({ shape: sh, arms: a })), [shape, n]);
+          await page.reload();
+          await stage.waitFor();
+          await page.screenshot({ path: `${dir}/spinner-${shape}-${n}.png` });
+        }
+      }
       // Turning the phone: the spinner still fits
       if (label === 'phone') {
         const vp = page.viewportSize();

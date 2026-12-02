@@ -2,7 +2,8 @@ import { registerModule } from '../../js/registry.js';
 import { playClick, buzz, createWhir } from '../../js/feedback.js';
 import { createOdometer } from '../../js/odometer.js';
 import { addResetButton } from '../../js/reset-button.js';
-import { ARMS, loadTurns, saveTurns, createSpin, fingerSpeed, angleDiff, turnsPerSecond, perMinute, feelFor, blurFor }
+import { SHAPES, SHAPE_NAMES, ARM_CHOICES, loadLook, saveLook, spinnerSvg } from './shapes.js';
+import { loadTurns, saveTurns, createSpin, fingerSpeed, angleDiff, turnsPerSecond, perMinute, feelFor, blurFor }
   from './spin.js';
 
 // This module's own look.
@@ -11,33 +12,6 @@ if (typeof document !== 'undefined') {
   link.rel = 'stylesheet';
   link.href = new URL('./spinner.css', import.meta.url).href;
   document.head.append(link);
-}
-
-// The spinner picture: arms in the accent colour, metal bearings. Drawn on a 320 x 320 grid
-// centred on the middle. Each picture gets its own ids, so two on one page don't mix.
-let pictures = 0;
-export function spinnerSvg(arms = ARMS, className = '') {
-  const id = `sp${++pictures}`;
-  const angles = Array.from({ length: arms }, (_, i) => (360 / arms) * i);
-  const lobe = (w, r) => angles.map((a) =>
-    `<g transform="rotate(${a})"><rect x="${-w}" y="-98" width="${w * 2}" height="98"/><circle cy="-98" r="${r}"/></g>`).join('');
-  const bearings = angles.map((a) => `<circle transform="rotate(${a})" cy="-98" r="26"/>`).join('');
-  return `<svg class="${className}" viewBox="-160 -160 320 320" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" style="stop-color:var(--accent-2)"/><stop offset="1" style="stop-color:var(--accent-1)"/></linearGradient>
-      <radialGradient id="${id}s" cx="35%" cy="25%" r="75%">
-        <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${id}m" cx="35%" cy="30%">
-        <stop offset="0" stop-color="#fafafa"/><stop offset=".6" stop-color="#a9a9a9"/><stop offset="1" stop-color="#5d5d5d"/></radialGradient>
-    </defs>
-    <g style="fill:var(--accent-edge)">${lobe(26, 45)}<circle r="55"/></g>
-    <g fill="url(#${id}a)">${lobe(22, 41)}<circle r="51"/></g>
-    <g fill="url(#${id}s)">${lobe(22, 41)}<circle r="51"/></g>
-    <g fill="url(#${id}m)" stroke="#444" stroke-width="2">${bearings}<circle r="34"/></g>
-    <circle r="16" fill="#d8d8d8" stroke="#777" stroke-width="2"/>
-    <circle r="5" cx="-5" cy="-5" fill="#fff" opacity=".7"/>
-  </svg>`;
 }
 
 function open({ body }) {
@@ -50,8 +24,18 @@ function open({ body }) {
       aria-label="Spinner. Drag and let go to spin. Space or right arrow spins it, left arrow spins it the other way, Escape stops it.">
       <div class="sp-spinner">
         <div class="sp-blur"></div>
-        <div class="sp-rotor">${spinnerSvg()}</div>
+        <div class="sp-rotor"></div>
       </div>
+      <button class="sp-shape-btn press" type="button" aria-expanded="false" aria-controls="sp-shape-panel">Shape</button>
+    </div>
+    <div class="sp-panel" id="sp-shape-panel" role="dialog" aria-label="Spinner shape" hidden>
+      <h2>Shape</h2>
+      <div class="sp-choices sp-shapes">${SHAPES.map((sh) => `<button type="button" class="press" data-shape="${sh}" aria-pressed="false">
+        ${spinnerSvg({ shape: sh, arms: 3 }, 'sp-pick')}<span>${SHAPE_NAMES[sh]}</span></button>`).join('')}</div>
+      <h2>Arms</h2>
+      <div class="sp-choices sp-arms">${ARM_CHOICES.map((n) => `<button type="button" class="press" data-arms="${n}" aria-pressed="false"
+        aria-label="${n} arms">${n}</button>`).join('')}</div>
+      <button class="sp-done press" type="button">Done</button>
     </div>
     <p class="sp-hint">Flick it to spin · press and hold to slow it down</p>`;
   const stage = body.querySelector('.sp-stage');
@@ -67,7 +51,36 @@ function open({ body }) {
     onReset: () => { total = 0; unsaved = 0; saveTurns(0); odo.set(0); },
   });
 
-  const spin = createSpin();
+  // Shape and number of arms (F10). Changing them swaps the picture without stopping the spin.
+  let look = loadLook();
+  const spin = createSpin(look.arms);
+  const panel = body.querySelector('.sp-panel');
+  const shapeBtn = body.querySelector('.sp-shape-btn');
+  function showLook() {
+    rotor.innerHTML = spinnerSvg(look);
+    spin.setArms(look.arms);
+    panel.querySelectorAll('[data-shape]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shape === look.shape)));
+    panel.querySelectorAll('[data-arms]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.arms) === look.arms)));
+    stage.dataset.shape = look.shape;
+    stage.dataset.arms = String(look.arms);
+  }
+  function setPanel(open) {
+    panel.hidden = !open;
+    shapeBtn.setAttribute('aria-expanded', String(open));
+    if (open) panel.querySelector('[aria-pressed="true"]')?.focus();
+  }
+  shapeBtn.addEventListener('click', () => { buzz('tap'); setPanel(panel.hidden); });
+  body.querySelector('.sp-done').addEventListener('click', () => { buzz('tick'); setPanel(false); shapeBtn.focus(); });
+  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); setPanel(false); shapeBtn.focus(); } });
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-shape], [data-arms]');
+    if (!b) return;
+    look = saveLook(b.dataset.shape ? { ...look, shape: b.dataset.shape } : { ...look, arms: Number(b.dataset.arms) });
+    showLook();
+    playClick(1.05);
+    buzz('tick');
+  });
+  showLook();
   const whir = createWhir();
   let unsaved = 0;
   const save = () => { if (unsaved) { saveTurns(total); unsaved = 0; } };
@@ -87,7 +100,7 @@ function open({ body }) {
     last = now;
     if (turns) { total += turns; unsaved += turns; odo.set(total); }
     const tps = turnsPerSecond(spin.speed);
-    const feel = feelFor(tps);
+    const feel = feelFor(tps, look.arms);
     if (passes) {
       if (feel.click) playClick(0.8 + tps * 0.1 + Math.random() * 0.06, 0.45);
       if (feel.tick) buzz('tick');
@@ -117,8 +130,9 @@ function open({ body }) {
     return { a: Math.atan2(y, x), near: Math.hypot(x, y) < r.width * 0.12 };
   }
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || finger !== null) return;
+    if (e.button > 0 || finger !== null || e.target.closest('button')) return;
     e.preventDefault();
+    if (!panel.hidden) setPanel(false); // touching the spinner puts the panel away
     try { stage.setPointerCapture(e.pointerId); } catch { /* fine without */ }
     finger = e.pointerId;
     lastAngle = polar(e).a;
@@ -149,6 +163,7 @@ function open({ body }) {
 
   // Keyboard: Space or right arrow spins it on (one turn a second more), left arrow the other way.
   stage.addEventListener('keydown', (e) => {
+    if (e.target !== stage) return; // keys on the Shape button are for the button
     const pushes = { ' ': 1, ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
     if (e.key in pushes) {
       e.preventDefault();
@@ -180,7 +195,7 @@ registerModule({
   id: 'spinner',
   name: 'Fidget spinner',
   category: 'calm',
-  preview: spinnerSvg(ARMS, 'pv-spinner'),
+  preview: spinnerSvg(undefined, 'pv-spinner'),
   ready: true,
   open,
   resetCount: () => saveTurns(0),

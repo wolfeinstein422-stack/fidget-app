@@ -75,7 +75,7 @@ export function createSpin(arms = ARMS) {
   let held = false;
   let finger = 0;
   let travelled = 0; // total angle turned, either way, not yet counted as whole turns
-  const armStep = TURN / arms;
+  let armStep = TURN / arms;
 
   return {
     get angle() { return angle; },
@@ -94,6 +94,8 @@ export function createSpin(arms = ARMS) {
     },
     push(by) { speed = clampSpeed(speed + by); },
     stop() { speed = 0; },
+    // A different number of arms (F10): only changes how many clicks a turn makes.
+    setArms(n) { if (Number.isInteger(n) && n > 0) armStep = TURN / n; },
     // Move time on by dt seconds. Returns how many whole turns and arm passes happened.
     step(dt) {
       const t = Math.max(0, Math.min(0.05, Number(dt) || 0)); // a long pause (hidden app) counts as a short one
@@ -121,12 +123,13 @@ export const turnsPerSecond = (speed) => Math.abs(speed) / TURN;
 export const perMinute = (speed) => Math.round(turnsPerSecond(speed) * 60);
 
 // What you hear and feel at a speed (turns a second): separate clicks and ticks when slow,
-// a quiet whir instead when fast, so the phone never buzzes nonstop.
-export function feelFor(tps) {
+// a quiet whir instead when fast, so the phone never buzzes nonstop. One click per arm.
+export function feelFor(tps, arms = ARMS) {
   const s = Math.abs(Number(tps) || 0);
+  const perSecond = s * (Number(arms) > 0 ? arms : ARMS);
   return {
-    click: s > 0 && s <= 3.5,          // up to about 10 clicks a second (3 arms)
-    tick: s > 0 && s <= 2.5,           // vibration: up to about 7 ticks a second
+    click: s > 0 && perSecond <= 10.5, // up to about 10 clicks a second
+    tick: s > 0 && perSecond <= 7.5,   // vibration: up to about 7 ticks a second
     whir: Math.max(0, Math.min(1, (s - 2) / 10)), // 0 = silent, 1 = loudest (still quiet)
   };
 }

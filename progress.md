@@ -17,11 +17,9 @@ _Last updated: 2 December 2026_
   sound and vibration only after the first finger lifts). Opening bubble
   wrap from its card is not affected.
 
-- F3 Fidget spinner built and passes tests (one fix after the owner's
-  try: mild flicks spun too fast). Not merged: on 2026-12-02 the owner
-  asked to build all spinner features (F10-F14) before merging. Asked
-  once whether to merge each one instead (that way would go past the
-  check limit of 5). All work is on branch claude/project-thread-fjo0yr.
+- F3 Fidget spinner merged 2026-12-02 (one fix after the owner's try:
+  mild flicks spun too fast); waiting for the owner's check (1 of 5).
+  Owner chose to merge each spinner feature as it's ready.
 
 ## Next
 - F10 Spinner shapes plan is written; waiting for the owner's OK.

@@ -1,4 +1,4 @@
-// Screen check: opens the app in a phone-sized browser and walks the F1, F7 and F2 checks.
+// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8 and F9 checks.
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -201,6 +201,35 @@ function fail(msg) { throw new Error(msg); }
       await page.goto(`http://127.0.0.1:${PORT}/#/m/bubble-wrap`);
       await sheet.waitFor();
       if ((await counter()) !== '0') fail(`${label}: Popped not 0 after reset`);
+      // F8 addition: the module's own Reset, next to its counter, asks first
+      const tap = (loc) => (opts.hasTouch ? loc.tap() : loc.click());
+      for (const i of [0, 1, 2]) await tap(bubbles.nth(i));
+      if ((await counter()) !== '3') fail(`${label}: counter not 3 before module reset`);
+      const miniReset = page.locator('.bw-count').getByRole('button', { name: 'Reset Bubble wrap counter' });
+      if (!(await miniReset.isVisible())) fail(`${label}: no Reset next to the Popped counter`);
+      const tools = await page.evaluate(() => { const r = document.querySelector('.bw-tools').getBoundingClientRect(); return { h: r.height, side: document.documentElement.scrollWidth > innerWidth, out: document.querySelector('.bw-new').getBoundingClientRect().right > Math.min(r.right, innerWidth) + 1 }; });
+      if (tools.h > 60 || tools.side || tools.out) fail(`${label}: counter row does not fit on one line ${JSON.stringify(tools)}`);
+      const ask = page.locator('#module-body .confirm-float');
+      if (await ask.isVisible()) fail(`${label}: module reset question showing before asked`);
+      const frameBefore = await page.locator('.bw-frame').boundingBox();
+      await buzzes();
+      await tap(miniReset);
+      if (!(await ask.isVisible()) || !/Bubble wrap.*can't be undone/.test(await ask.innerText())) fail(`${label}: no module reset question`);
+      const frameAfter = await page.locator('.bw-frame').boundingBox();
+      if (Math.abs(frameAfter.y - frameBefore.y) > 1) fail(`${label}: the sheet jumped when the question opened`);
+      await tap(ask.getByRole('button', { name: 'Cancel' }));
+      if (await ask.isVisible()) fail(`${label}: Cancel did not close the module question`);
+      if ((await counter()) !== '3' || (await saved()) !== 3) fail(`${label}: Cancel changed the module count`);
+      await tap(miniReset);
+      await tap(ask.getByRole('button', { name: 'Reset' }));
+      if (await ask.isVisible()) fail(`${label}: module question still open after Reset`);
+      if ((await counter()) !== '0' || (await saved()) !== 0) fail(`${label}: module Reset did not set Popped to 0`);
+      if ((await page.locator('.bw-bubble.popped').count()) !== 3) fail(`${label}: module Reset changed the sheet`);
+      await page.reload();
+      await sheet.waitFor();
+      if ((await counter()) !== '0') fail(`${label}: Popped not 0 after module reset and reopening`);
+      await tap(bubbles.nth(5));
+      if ((await counter()) !== '1') fail(`${label}: counting did not restart after module reset`);
       // Back goes home
       await back.click();
       await page.locator('#home').waitFor();
@@ -214,6 +243,97 @@ function fail(msg) { throw new Error(msg); }
         await page.screenshot({ path: `${dir}/bubble-wrap.png` });
       }
       await ctx.close();
+    }
+    // F9 Theme and colour, phone size (and computer with --all)
+    for (const [label, opts] of sizes) {
+      const ctx = await browser.newContext(opts);
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => errors.push(`${label} F9: ${e.message}`));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(`${label} F9: ${m.text()}`); });
+      await page.goto(`http://127.0.0.1:${PORT}/#/settings`);
+      await page.locator('#settings').waitFor();
+      const themeBtns = page.locator('[data-theme-pick]');
+      const dots = page.locator('[data-accent-pick]');
+      if ((await themeBtns.count()) !== 4 || (await dots.count()) !== 8) fail(`${label}: Settings should show 4 themes and 8 colours`);
+      if ((await page.locator('[data-theme-pick="dark"]').getAttribute('aria-pressed')) !== 'true') fail(`${label}: Dark is not picked at first`);
+      // Contrast of text on every theme (4.5 is the usual "easy to read" level)
+      const contrast = (pairs) => page.evaluate((pairs) => {
+        const cs = getComputedStyle(document.documentElement);
+        const hex = (v) => { let h = cs.getPropertyValue(v).trim().replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+        const lum = (v) => { const [r, g, b] = hex(v).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        return pairs.map(([a, b]) => { const x = lum(a), y = lum(b); return [a, b, (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)]; });
+      }, pairs);
+      const themePairs = [['--ink-light', '--bench-1'], ['--ink-light', '--bench-2'], ['--muted-light', '--bench-1'], ['--muted-light', '--bench-2'],
+        ['--ink-light', '--panel-1'], ['--ink-light', '--panel-2'], ['--muted-light', '--panel-1'], ['--muted-light', '--panel-2'],
+        ['--btn-ink', '--btn-1'], ['--btn-ink', '--btn-2']];
+      const bars = new Set();
+      for (const theme of ['light', 'teal', 'midnight', 'dark']) {
+        await page.click(`[data-theme-pick="${theme}"]`);
+        if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== theme) fail(`${label}: theme ${theme} not put on`);
+        if ((await page.locator(`[data-theme-pick="${theme}"]`).getAttribute('aria-pressed')) !== 'true') fail(`${label}: ${theme} not marked as picked`);
+        for (const [a, b, r] of await contrast(themePairs)) if (r < 4.5) fail(`${label}: ${theme} theme: ${a} on ${b} hard to read (${r.toFixed(2)})`);
+        bars.add(await page.locator('meta[name="theme-color"]').getAttribute('content'));
+        for (const hash of ['#/', '#/m/bubble-wrap', '#/settings']) {
+          await page.goto(`http://127.0.0.1:${PORT}/${hash}`);
+          await page.locator(hash === '#/' ? '[data-module]' : hash === '#/settings' ? '#settings' : '.bw-sheet').first().waitFor();
+          if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== theme) fail(`${label}: ${theme} theme missing on ${hash}`);
+          if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`${label}: ${theme} ${hash} scrolls sideways`);
+        }
+      }
+      if (bars.size !== 4) fail(`${label}: phone top bar colour does not follow the theme`);
+      // Each colour changes buttons, switches and bubbles straight away, with readable button text
+      const looks = new Set();
+      for (const accent of ['blue', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'teal']) {
+        await page.click(`[data-accent-pick="${accent}"]`);
+        if ((await page.evaluate(() => document.documentElement.dataset.accent)) !== accent) fail(`${label}: colour ${accent} not put on`);
+        for (const [a, b, r] of await contrast([['--accent-ink', '--accent-1'], ['--accent-ink', '--accent-2']])) if (r < 4.5) fail(`${label}: ${accent}: ${a} on ${b} hard to read (${r.toFixed(2)})`);
+        const look = await page.evaluate(() => [getComputedStyle(document.querySelector('#try-it')).backgroundImage,
+          getComputedStyle(document.querySelector('#set-sound')).backgroundImage].join('|'));
+        looks.add(look);
+      }
+      if (looks.size !== 8) fail(`${label}: not every colour changes the buttons and switches (${looks.size} looks)`);
+      // Remembered after reopening, and bubbles take the colour
+      await page.click('[data-theme-pick="midnight"]');
+      await page.click('[data-accent-pick="pink"]');
+      await page.goto(`http://127.0.0.1:${PORT}/#/m/bubble-wrap`);
+      await page.reload();
+      await page.locator('.bw-sheet').waitFor();
+      const kept = await page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.accent].join(','));
+      if (kept !== 'midnight,pink') fail(`${label}: choices not remembered (${kept})`);
+      const bubble = await page.evaluate(() => getComputedStyle(document.querySelector('.bw-bubble')).backgroundImage);
+      if (!/220, 115, 165/.test(bubble)) fail(`${label}: bubbles do not take the pink colour`);
+      if (process.argv.includes('--shots') && label === 'phone') {
+        const dir = process.argv[process.argv.indexOf('--shots') + 1];
+        for (const [theme, accent] of [['light', 'blue'], ['teal', 'orange'], ['midnight', 'pink'], ['dark', 'yellow']]) {
+          await page.evaluate(([t, a]) => localStorage.setItem('fidget.settings.v1', JSON.stringify({ sound: true, vibration: true, theme: t, accent: a })), [theme, accent]);
+          for (const hash of ['#/', '#/settings', '#/m/bubble-wrap']) {
+            await page.goto(`http://127.0.0.1:${PORT}/${hash}`);
+            await page.reload();
+            await page.waitForTimeout(300);
+            if (hash === '#/m/bubble-wrap') for (const i of [3, 4, 10]) await page.locator('.bw-bubble').nth(i).click();
+            await page.waitForTimeout(300);
+            await page.screenshot({ path: `${dir}/${theme}-${hash.replace(/\W/g, '') || 'home'}.png`, fullPage: hash === '#/settings' });
+          }
+        }
+      }
+      await ctx.close();
+    }
+    // Bug 2026-12-02: when the bubble wrap's own style file arrives late (slow phone or network),
+    // the sheet was laid out too small (only a few rows in the middle). It must still fill the frame.
+    {
+      const sc = await browser.newContext({ ...devices['Pixel 7'] });
+      await sc.route('**/bubble-wrap.css', async (r) => { await new Promise((ok) => setTimeout(ok, 400)); await r.continue(); });
+      const sp = await sc.newPage();
+      await sp.goto(`http://127.0.0.1:${PORT}/#/m/bubble-wrap`);
+      await sp.locator('.bw-sheet').waitFor();
+      await sp.waitForFunction(() => getComputedStyle(document.querySelector('.bw-frame')).flexGrow === '1');
+      await sp.waitForTimeout(100);
+      const fill = await sp.evaluate(() => {
+        const f = document.querySelector('.bw-frame').getBoundingClientRect(), s = document.querySelector('.bw-sheet').getBoundingClientRect();
+        return s.height / f.height;
+      });
+      if (fill < 0.8) fail(`slow style file: sheet only fills ${Math.round(fill * 100)}% of the frame`);
+      await sc.close();
     }
     // Reduced motion: no transitions
     const rctx = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce' });

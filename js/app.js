@@ -5,6 +5,8 @@ import { playClick, buzz } from './feedback.js';
 import { createOdometer } from './odometer.js';
 
 const FILTER_KEY = 'fidget.filter.v1';
+// Phone's top bar colour for each theme
+const BAR_COLOURS = { dark: '#2a2622', light: '#e8e1d6', teal: '#183b38', midnight: '#151d38' };
 const $ = (sel) => document.querySelector(sel);
 
 function getFilter() {
@@ -57,6 +59,15 @@ function renderHome() {
   }
 }
 
+// F9: theme and accent colour, put on the whole page and marked in Settings.
+function applyLook(s = loadSettings()) {
+  document.documentElement.dataset.theme = s.theme;
+  document.documentElement.dataset.accent = s.accent;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOURS[s.theme]);
+  document.querySelectorAll('[data-theme-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themePick === s.theme)));
+  document.querySelectorAll('[data-accent-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.accentPick === s.accent)));
+}
+
 function renderSettings() {
   $('#reset-confirm').hidden = true;
   $('#reset-counters').hidden = false;
@@ -64,6 +75,7 @@ function renderSettings() {
   const s = loadSettings();
   $('#set-sound').checked = s.sound;
   $('#set-vibration').checked = s.vibration;
+  applyLook(s);
 }
 
 // Opening a module: the frame gives it an empty area and a back button.
@@ -102,6 +114,13 @@ function onSwitch(key) {
 }
 $('#set-sound').addEventListener('change', onSwitch('sound'));
 $('#set-vibration').addEventListener('change', onSwitch('vibration'));
+for (const [attr, key] of [['themePick', 'theme'], ['accentPick', 'accent']]) {
+  document.querySelectorAll(`[data-${key}-pick]`).forEach((b) => b.addEventListener('click', () => {
+    applyLook(setSetting(key, b.dataset[attr]));
+    playClick(1.05);
+    buzz('tick');
+  }));
+}
 
 const tries = createOdometer($('#try-count'), 4);
 let tryCount = 0;
@@ -134,4 +153,5 @@ $('#reset-yes').addEventListener('click', () => {
   $('#reset-counters').focus();
 });
 window.addEventListener('hashchange', route);
+applyLook();
 route();

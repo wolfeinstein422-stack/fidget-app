@@ -1,20 +1,26 @@
 import { registerModule } from '../../js/registry.js';
 import { playPop, playClick, buzz } from '../../js/feedback.js';
 import { createOdometer } from '../../js/odometer.js';
+import { addResetButton } from '../../js/reset-button.js';
 import { loadCount, saveCount, layoutFor, bubblePos, bubbleAt, pointsBetween, createSheet, tearSvg } from './sheet.js';
 
 // This module's own look (glossy bubbles, popped wrinkles).
+// cssReady: the sheet's size depends on this file, so the sheet is laid out again once it arrives.
+let cssLoaded = true;
+let cssReady = Promise.resolve();
 if (typeof document !== 'undefined') {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = new URL('./bubble-wrap.css', import.meta.url).href;
+  cssLoaded = false;
+  cssReady = new Promise((done) => { link.onload = done; link.onerror = done; }).then(() => { cssLoaded = true; });
   document.head.append(link);
 }
 
 function open({ body }) {
   body.innerHTML = `
     <div class="bw-tools">
-      <span class="bw-count">Popped <span class="bw-odo"></span></span>
+      <span class="bw-count"><span class="bw-ctr"><small>Popped</small> <span class="bw-odo"></span></span></span>
       <button class="bw-new press" type="button">New sheet</button>
     </div>
     <div class="bw-frame">
@@ -25,6 +31,10 @@ function open({ body }) {
   const odo = createOdometer(body.querySelector('.bw-odo'), 6);
   let total = loadCount();
   odo.set(total);
+  addResetButton(body.querySelector('.bw-count'), {
+    host: body, name: 'Bubble wrap',
+    onReset: () => { total = 0; saveCount(0); odo.set(0); },
+  });
 
   let layout = null;
   let sheet = null;
@@ -149,7 +159,11 @@ function open({ body }) {
   window.addEventListener('resize', onResize);
 
   build();
-  return () => { clearTimeout(resizeTimer); window.removeEventListener('resize', onResize); };
+  let closed = false;
+  // Style file still on its way (slow phone or network): lay out again when it arrives,
+  // as long as nothing has been popped on this sheet yet.
+  if (!cssLoaded) cssReady.then(() => { if (!closed && sheet.left === sheet.count) build(); });
+  return () => { closed = true; clearTimeout(resizeTimer); window.removeEventListener('resize', onResize); };
 }
 
 registerModule({

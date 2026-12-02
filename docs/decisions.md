@@ -44,6 +44,19 @@ Format: date · decision. Why.
   (docs/how-to.md → Test link before merging). Free, no setup, nothing
   added to the app. A preview site built by GitHub would need a settings
   change and more upkeep, so not chosen for now.
+- 2026-12-02 · Per-module reset (F8 addition): owner chose a small Reset
+  inside each module, next to its counter, over a list in Settings.
+  Built once in `js/reset-button.js`, so every new module gets the same
+  button and "Are you sure?" step. The question floats over the module
+  so the bubble sheet doesn't jump. Settings keeps "Reset counters".
+- 2026-12-02 · Theme and colour (F9): done with CSS colour variables set
+  by `data-theme` and `data-accent` on the page, so modules pick colours
+  up without changes. Saved with the other settings. A tiny script at the
+  top of the page puts the saved choice on before anything shows, so it
+  doesn't flash dark first. Text contrast is checked by the screen check
+  (at least 4.5 to 1, the usual "easy to read" level). Defaults: Dark and
+  Teal, the original look. A web app can't read the phone's wallpaper
+  colours, so the 8 colours are fixed Material You style shades.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

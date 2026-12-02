@@ -149,22 +149,35 @@ function fail(msg) { throw new Error(msg); }
       if (opts.hasTouch) await page.locator('.bw-tools .bw-new').tap(); else await page.locator('.bw-tools .bw-new').click();
       if (await page.locator('.bw-bubble.popped').count()) fail(`${label}: New sheet kept popped bubbles`);
       if ((await counter()) !== String(1 + cols)) fail(`${label}: New sheet reset the counter`);
-      // Pop everything by sliding along each row: "All popped" is offered
+      // Pop everything by sliding: the last pop swaps in a fresh sheet at once, no question,
+      // and the same finger keeps popping on the new sheet without lifting.
       const rows = Math.ceil(n / cols);
-      for (let r = 0; r < rows; r++) {
-        const s0 = await box(r * cols), s1 = await box(Math.min(n, r * cols + cols) - 1);
-        await page.mouse.move(s0.x + s0.width / 2, s0.y + s0.height / 2);
+      const centre = (bx) => [bx.x + bx.width / 2, bx.y + bx.height / 2];
+      for (let r = 0; r < rows - 1; r++) {
+        const s0 = await box(r * cols), s1 = await box(r * cols + cols - 1);
+        await page.mouse.move(...centre(s0));
         await page.mouse.down();
-        await page.mouse.move(s1.x + s1.width / 2, s1.y + s1.height / 2, { steps: 3 });
+        await page.mouse.move(...centre(s1), { steps: 3 });
         await page.mouse.up();
       }
-      if ((await page.locator('.bw-bubble:not(.popped)').count()) !== 0) fail(`${label}: row slides missed some bubbles`);
-      const done = page.locator('.bw-done');
-      await done.waitFor({ state: 'visible' });
-      if ((await counter()) !== String(1 + cols + n)) fail(`${label}: counter wrong after full sheet`);
-      await done.getByRole('button', { name: 'New sheet' }).click();
-      if (await done.isVisible()) fail(`${label}: All popped message stayed`);
-      if (await page.locator('.bw-bubble.popped').count()) fail(`${label}: second sheet not fresh`);
+      if ((await page.locator('.bw-bubble:not(.popped)').count()) !== n - (rows - 1) * cols) fail(`${label}: row slides missed some bubbles`);
+      const lastStart = centre(await box((rows - 1) * cols)), lastEnd = centre(await box(n - 1));
+      await page.mouse.move(...lastStart);
+      await page.mouse.down();
+      await page.mouse.move(...lastEnd, { steps: 3 }); // pops the last bubbles: new sheet
+      if ((await bubbles.count()) !== n) fail(`${label}: new sheet has a different size`);
+      // At most the bubble right under the finger pops on the new sheet
+      const freshPopped = await page.locator('.bw-bubble.popped').count();
+      if (freshPopped > 1) fail(`${label}: new sheet came with ${freshPopped} popped bubbles`);
+      if ((await counter()) !== String(1 + cols + n + freshPopped)) fail(`${label}: counter ${await counter()} after full sheet, wanted ${1 + cols + n + freshPopped}`);
+      if (await page.locator('.bw-done').count()) fail(`${label}: still asks before a new sheet`);
+      await page.mouse.move(...lastStart, { steps: 3 }); // same finger, still down, slides back
+      await page.mouse.up();
+      const onNew = await page.locator('.bw-bubble.popped').count();
+      if (onNew < 2) fail(`${label}: sliding did not carry on popping the new sheet (${onNew})`);
+      if ((await counter()) !== String(1 + cols + n + onNew)) fail(`${label}: counter wrong on new sheet`);
+      await page.locator('.bw-tools .bw-new').click();
+      if (await page.locator('.bw-bubble.popped').count()) fail(`${label}: New sheet button not fresh`);
       // Settings still rule: vibration off means pops don't buzz
       await page.evaluate(() => localStorage.setItem('fidget.settings.v1', JSON.stringify({ sound: true, vibration: false })));
       await buzzes();

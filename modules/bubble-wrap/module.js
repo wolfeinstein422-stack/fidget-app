@@ -19,14 +19,9 @@ function open({ body }) {
     </div>
     <div class="bw-frame">
       <div class="bw-sheet" role="group" aria-label="Sheet of bubbles"></div>
-      <div class="bw-done" hidden>
-        <p>All popped!</p>
-        <button class="bw-new press" type="button">New sheet</button>
-      </div>
     </div>`;
   const frame = body.querySelector('.bw-frame');
   const sheetEl = body.querySelector('.bw-sheet');
-  const doneEl = body.querySelector('.bw-done');
   const odo = createOdometer(body.querySelector('.bw-odo'), 6);
   let total = loadCount();
   odo.set(total);
@@ -59,7 +54,6 @@ function open({ body }) {
     }
     if (bubbles[0]) bubbles[0].tabIndex = 0; // keyboard: Tab to the sheet, arrows to move
     sheetEl.replaceChildren(frag);
-    doneEl.hidden = true;
   }
 
   function pop(i) {
@@ -79,9 +73,21 @@ function open({ body }) {
     total += 1;
     saveCount(total);
     odo.set(total);
-    if (sheet.done) {
-      setTimeout(() => { buzz('doubleTap'); doneEl.hidden = false; doneEl.querySelector('button').focus(); }, 250);
+    if (sheet.done) freshSheet();
+  }
+
+  // Every bubble popped: swap in a new sheet straight away. A finger that is still
+  // sliding keeps popping on the new sheet, because it is the same sheet area.
+  function freshSheet() {
+    const hadFocus = sheetEl.contains(document.activeElement);
+    buzz('doubleTap');
+    build();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sheetEl.classList.remove('bw-fresh');
+      void sheetEl.offsetWidth; // restart the slide-in
+      sheetEl.classList.add('bw-fresh');
     }
+    if (hadFocus) bubbles[0].focus();
   }
 
   function local(e) {

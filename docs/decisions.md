@@ -36,6 +36,9 @@ Format: date · decision. Why.
 - 2026-12-02 · Reset counters: a module that keeps a count gives the
   registry a `resetCount` function; Settings calls them all. The "are you
   sure?" step is part of the page, not a browser pop-up.
+- 2026-12-02 · Finished sheet: a new one appears by itself (owner's
+  ask), replacing the "All popped!" message. The bubble right under a
+  still-sliding finger may pop at once on the new sheet; that is expected.
 - 2026-12-02 · Test links before merging: owner asked to try pull requests
   on their phone first. Use raw.githack.com links pinned to the commit
   (docs/how-to.md → Test link before merging). Free, no setup, nothing

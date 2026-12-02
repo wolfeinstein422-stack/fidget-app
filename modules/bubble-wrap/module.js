@@ -154,4 +154,5 @@ registerModule({
   preview: `<span class="pv-bubbles">${'<i></i>'.repeat(12)}</span>`,
   ready: true,
   open,
+  resetCount: () => saveCount(0),
 });

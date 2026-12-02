@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerModule, listModules, getModule, clearRegistry } from '../../js/registry.js';
+import { registerModule, listModules, getModule, clearRegistry, resetAllCounts } from '../../js/registry.js';
 
 test('the real module list includes bubble wrap as calm (core check)', async () => {
   clearRegistry();
@@ -28,4 +28,15 @@ test('bad module definitions are refused', () => {
   assert.throws(() => registerModule({ id: 'x', name: 'X', category: 'sleepy' }), /calm or focus/);
   registerModule({ id: 'x', name: 'X', category: 'calm' });
   assert.throws(() => registerModule({ id: 'x', name: 'X', category: 'calm' }), /twice/);
+});
+
+test('reset counters asks only modules that keep a count, and copes with none', () => {
+  clearRegistry();
+  assert.equal(resetAllCounts(), 0);
+  const calls = [];
+  registerModule({ id: 'a', name: 'A', category: 'calm', resetCount: () => calls.push('a') });
+  registerModule({ id: 'b', name: 'B', category: 'focus' });
+  registerModule({ id: 'c', name: 'C', category: 'calm', resetCount: () => calls.push('c') });
+  assert.equal(resetAllCounts(), 2);
+  assert.deepEqual(calls, ['a', 'c']);
 });

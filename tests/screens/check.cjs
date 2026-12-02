@@ -170,6 +170,24 @@ function fail(msg) { throw new Error(msg); }
       await buzzes();
       await bubbles.nth(0).click();
       if ((await buzzes()).length) fail(`${label}: pop buzzed with vibration off`);
+      // F8 Reset counters: Cancel keeps the count, Reset sets it to 0 and it stays 0
+      const before = await counter();
+      await page.goto(`http://127.0.0.1:${PORT}/#/settings`);
+      await page.locator('#settings').waitFor();
+      if (await page.locator('#reset-confirm').isVisible()) fail(`${label}: reset question showing before asked`);
+      await page.click('#reset-counters');
+      if (!/can't be undone/.test(await page.locator('#reset-confirm').innerText())) fail(`${label}: no reset question`);
+      await page.click('#reset-cancel');
+      if (await page.locator('#reset-confirm').isVisible()) fail(`${label}: Cancel did not close the question`);
+      const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('fidget.bubble-wrap.v1')).popped);
+      if (String(await saved()) !== before) fail(`${label}: Cancel changed the count`);
+      await page.click('#reset-counters');
+      await page.click('#reset-yes');
+      if ((await saved()) !== 0) fail(`${label}: Reset did not set the count to 0`);
+      if (!/reset to 0/.test(await page.locator('#reset-done').innerText())) fail(`${label}: no reset message`);
+      await page.goto(`http://127.0.0.1:${PORT}/#/m/bubble-wrap`);
+      await sheet.waitFor();
+      if ((await counter()) !== '0') fail(`${label}: Popped not 0 after reset`);
       // Back goes home
       await back.click();
       await page.locator('#home').waitFor();

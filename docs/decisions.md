@@ -33,6 +33,9 @@ Format: date · decision. Why.
 - 2026-12-02 · Popped bubble look: style C "snap and tear" (owner's pick
   from a try-it page of 3), with the tear at a random angle per bubble.
   Drawn by code (`tearSvg` in modules/bubble-wrap/sheet.js), no images.
+- 2026-12-02 · Reset counters: a module that keeps a count gives the
+  registry a `resetCount` function; Settings calls them all. The "are you
+  sure?" step is part of the page, not a browser pop-up.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

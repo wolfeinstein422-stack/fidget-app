@@ -78,6 +78,18 @@ h1 { font-size: 1.6rem; margin: 8px 0; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .counter-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 0; color: var(--muted-light); }
 .note { color: var(--muted-light); font-size: .85rem; text-align: center; margin: 12px 0 0; }
 
+/* Reset counters, with an "are you sure?" step */
+.reset, .confirm-btns button { min-height: 48px; border: 0; border-radius: 14px; font: inherit; font-weight: 600; color: var(--ink-light);
+  background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge), 0 6px 10px rgba(0,0,0,.45); }
+.reset { width: 100%; margin-top: 18px; }
+.confirm { margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.3); box-shadow: inset 0 2px 5px rgba(0,0,0,.5); }
+.confirm[hidden] { display: none; }
+.confirm p { margin: 0 0 12px; text-align: center; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button { flex: 1; }
+.confirm-btns .danger { color: #fff; background: linear-gradient(#b4483c, #8a2f26); box-shadow: 0 3px 0 #4f1913, 0 6px 10px rgba(0,0,0,.45); }
+.reset:active, .confirm-btns button:active { box-shadow: 0 1px 0 var(--btn-edge), 0 2px 4px rgba(0,0,0,.45); }
+
 /* A module's own screen: fills the whole screen below the top bar */
 .module-screen { max-width: 1000px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 16px; }
 .module-screen[hidden] { display: none; }

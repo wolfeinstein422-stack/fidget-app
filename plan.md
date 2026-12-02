@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 2 of 5
+Waiting for your check: 3 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -24,7 +24,7 @@ accepted for now
     4. Changing the shape while it spins swaps it without stopping it.
   - Not included: colours and finishes (F11), drawing your own shape,
     shapes that feel heavier or lighter.
-- F11 [pending] Spinner colours (its own colour and finish) (minor, light testing)
+- F11 [passes tests] Spinner colours (its own colour and finish) (minor, light testing)
   - You'll be able to give the spinner its own colour and finish in the
     same panel as its shape (the button is renamed "Style"): "Match app"
     (follows your accent colour, as now) or one of 10 colours (the 8 app

@@ -15,12 +15,12 @@ test('3 shapes and 2 to 6 arms; the choice is remembered and odd saved data fall
   const st = fakeStorage();
   assert.deepEqual(loadLook(st), DEFAULT_LOOK);
   saveLook({ shape: 'blade', arms: 6 }, st);
-  assert.deepEqual(loadLook(st), { shape: 'blade', arms: 6 });
+  assert.deepEqual(loadLook(st), { shape: 'blade', arms: 6, colour: 'match', finish: 'glossy' });
   for (const junk of ['{', 'null', '{"shape":"star","arms":3}', '{"shape":"disc","arms":7}', '{"shape":"disc","arms":"4"}', '{"arms":1}']) {
     const l = loadLook(fakeStorage({ [LOOK_KEY]: junk }));
     assert.ok(SHAPES.includes(l.shape) && ARM_CHOICES.includes(l.arms), junk);
   }
-  assert.deepEqual(cleanLook({ shape: 'disc', arms: 7 }), { shape: 'disc', arms: 3 });
+  assert.deepEqual(cleanLook({ shape: 'disc', arms: 7 }), { shape: 'disc', arms: 3, colour: 'match', finish: 'glossy' });
   assert.deepEqual(loadLook({ getItem() { throw new Error('blocked'); } }), DEFAULT_LOOK);
 });
 
@@ -38,7 +38,7 @@ test('every shape draws the right number of arms for 2 to 6, and lobes never ove
     }
   }
   const a = spinnerSvg(), b = spinnerSvg();
-  assert.notEqual(a.match(/id="(sp\d+)a"/)[1], b.match(/id="(sp\d+)a"/)[1]); // two pictures don't share colours by id
+  assert.notEqual(a.match(/id="(sp\d+)-a"/)[1], b.match(/id="(sp\d+)-a"/)[1]); // two pictures don't share colours by id
 });
 
 test('more arms give more clicks per turn, but the phone still never buzzes nonstop', () => {
@@ -60,4 +60,26 @@ test('more arms give more clicks per turn, but the phone still never buzzes nons
   assert.equal(feelFor(1, 6).tick, true);
   assert.equal(feelFor(2, 6).tick, false);
   assert.equal(feelFor(2, 2).tick, true);
+});
+
+test('F11: 11 colours and 4 finishes on every shape; "Match app" uses the accent colour; odd saved data falls back', async () => {
+  const { COLOURS, FINISHES, colourVars } = await import('../../modules/spinner/shapes.js');
+  assert.equal(Object.keys(COLOURS).length, 11);
+  assert.deepEqual([...FINISHES], ['glossy', 'matte', 'metal', 'rainbow']);
+  assert.equal(colourVars('match'), '');
+  assert.match(colourVars('silver'), /--sp-2:#[0-9a-f]{6};--sp-1:#[0-9a-f]{6};--sp-edge:#[0-9a-f]{6};--sp-rgb:\d+, \d+, \d+;/);
+  for (const shape of SHAPES) for (const colour of Object.keys(COLOURS)) for (const finish of FINISHES) {
+    const svg = spinnerSvg({ shape, arms: 4, colour, finish });
+    assert.ok(svg.includes(`data-sp-colour="${colour}"`) && svg.includes(`data-sp-finish="${finish}"`), `${shape} ${colour} ${finish}`);
+    assert.ok(!/NaN|undefined|ID-/.test(svg), `${shape} ${colour} ${finish}: bad picture`);
+    if (finish === 'metal' || finish === 'rainbow') assert.match(svg, finish === 'metal' ? /-b\)/ : /-r\)/);
+  }
+  const st = fakeStorage();
+  saveLook({ shape: 'disc', arms: 2, colour: 'black', finish: 'rainbow' }, st);
+  assert.deepEqual(loadLook(st), { shape: 'disc', arms: 2, colour: 'black', finish: 'rainbow' });
+  for (const odd of [{ colour: 'gold' }, { colour: 'toString' }, { finish: 'chrome' }, { colour: null, finish: 3 }]) {
+    const l = cleanLook({ shape: 'blade', arms: 4, ...odd });
+    assert.ok(Object.hasOwn(COLOURS, l.colour) && l.colour !== 'toString' && FINISHES.includes(l.finish), JSON.stringify(odd));
+    assert.equal(l.shape, 'blade');
+  }
 });

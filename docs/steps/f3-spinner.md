@@ -38,6 +38,21 @@ Saved data: `fidget.spinner.v1` → `{ "turns": n }` in browser storage.
   clicks a second, so 6 arms switch to the whir sooner.
 - The home card always shows the classic 3-arm picture.
 
+## F11 Colours and finishes (2026-12-02)
+- Same saved choice as F10, plus `colour` ("match" or one of 10) and
+  `finish` (glossy, matte, metal, rainbow). "Match app" sets nothing, so
+  the accent colour from Settings shows through; the others set
+  `--sp-1/--sp-2/--sp-edge/--sp-rgb` on the spinner (the speed blur uses
+  `--sp-rgb` too). Colour values copy the 8 app colours plus Black and
+  Silver.
+- Finishes: how strong the white highlight is, plus a fine brushed
+  stripe layer (Metal) or an oil-slick rainbow layer (Rainbow).
+- The pictures carry `data-sp-colour`/`data-sp-finish` (not
+  `data-colour`): the panel's buttons use `data-colour`, and a picture
+  inside a button with the same name made taps pick the wrong thing.
+- The panel covers most of the spinner while open; the small pictures
+  in it show the current colour and finish.
+
 ## Limits
 - Speed is measured from the last 0.1 s of finger movement; very short
   flicks on slow phones may give less speed.

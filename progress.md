@@ -21,11 +21,13 @@ _Last updated: 2 December 2026_
   mild flicks spun too fast); waiting for the owner's check (1 of 5).
   Owner chose to merge each spinner feature as it's ready.
 - F10 Spinner shapes (Classic, Blade, Disc; 2 to 6 arms) merged
-  2026-12-02; waiting for the owner's check (2 of 5).
+  2026-12-02; waiting for the owner's check.
+- F11 Spinner colours (11 colours, 4 finishes) passes tests; waiting for
+  the owner's check (3 of 5).
 
 ## Next
-- Owner checks F3 and F10 on their phone. F11 Spinner colours plan
-  written; waiting for the owner's OK.
+- Owner checks F3, F10 and F11 on their phone. Next: F12 Spinner
+  records and challenges, write its plan and get OK.
 
 ## Open questions
 - none

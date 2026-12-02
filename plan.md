@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 0 of 5
+Waiting for your check: 0 of 5 (plus the F2 pop fix)
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -55,9 +55,10 @@ accepted for now
       5. Sliding a finger across the sheet pops every bubble it passes
          over, like real bubble wrap; a single tap still pops just one.
     Not included: different bubble sizes, daily stats.
-    - Fix (asked 2026-12-02): more pop animation and a new popped-bubble
-      look. Owner picking from 3 try-it styles (A crinkle burst, B soft
-      deflate, C snap and tear).
+    - Fix (asked 2026-12-02) [passes tests]: more pop animation and a new
+      popped look. Owner picked style C "snap and tear" from 3 try-it
+      styles: a quick bright snap, then the bubble shows torn open with a
+      jagged rip, turned to a random angle on each bubble.
 - F8 [pending] Counter reset
     You'll be able to: clear your counters from Settings.
     Done when:

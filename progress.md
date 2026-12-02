@@ -12,8 +12,7 @@ _Last updated: 1 December 2026_
   browser, not on a real phone.
 
 ## Next
-- F2 fix: owner picks a pop style (try-it page
-  https://claude.ai/artifact/4TUhWmsaSsYD3RZpxpDuKw), then build it.
+- Owner checks the F2 pop fix (style C, torn look at random angles).
 - Then F8 Counter reset, then F9 Theme and colour (plans approved).
 
 ## Open questions

@@ -119,6 +119,7 @@ function fail(msg) { throw new Error(msg); }
       if (opts.hasTouch) await first.tap(); else await first.click();
       if (!(await first.evaluate((el) => el.classList.contains('popped')))) fail(`${label}: tapped bubble did not pop`);
       if (JSON.stringify(await buzzes()) !== '[15]') fail(`${label}: pop did not buzz once`);
+      if ((await first.locator('svg').count()) !== 1) fail(`${label}: popped bubble has no torn look`);
       if ((await counter()) !== '1') fail(`${label}: counter not 1 after a pop`);
       if (opts.hasTouch) await first.tap(); else await first.click();
       if ((await counter()) !== '1' || (await buzzes()).length) fail(`${label}: popped bubble popped again`);
@@ -134,6 +135,8 @@ function fail(msg) { throw new Error(msg); }
       const row = await page.evaluate((c) => [...document.querySelectorAll('.bw-bubble')].slice(c * 2, c * 3).every((el) => el.classList.contains('popped')), cols);
       if (!row) fail(`${label}: sliding did not pop the whole row`);
       if ((await counter()) !== String(1 + cols)) fail(`${label}: counter ${await counter()} after slide, wanted ${1 + cols}`);
+      const turns = await page.evaluate(() => new Set([...document.querySelectorAll('.bw-bubble.popped svg')].map((el) => el.style.transform)).size);
+      if (turns < cols) fail(`${label}: tears are not at different angles (${turns} angles for ${1 + cols} pops)`);
       // Moving the mouse without pressing pops nothing
       const c3 = await box(cols * 4);
       await page.mouse.move(c3.x + c3.width / 2, c3.y + c3.height / 2);
@@ -192,6 +195,7 @@ function fail(msg) { throw new Error(msg); }
     await rp.locator('.bw-bubble').first().click();
     const anim = await rp.evaluate(() => getComputedStyle(document.querySelector('.bw-bubble.popped')).animationName);
     if (anim !== 'none') fail(`reduced motion: pop still animates (${anim})`);
+    if (await rp.locator('.bw-flash').count()) fail('reduced motion: pop still flashes');
     if (process.argv.includes('--shots')) {
       const dir = process.argv[process.argv.indexOf('--shots') + 1];
       for (const [name, hash] of [['home', '#/'], ['settings', '#/settings']]) {

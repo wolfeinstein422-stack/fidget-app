@@ -30,6 +30,9 @@ Format: date · decision. Why.
   file. Bubble wrap remembers only the total popped, not half-popped
   sheets (a fresh sheet each visit). Turning the phone redraws the sheet
   only if nothing on it is popped yet.
+- 2026-12-02 · Popped bubble look: style C "snap and tear" (owner's pick
+  from a try-it page of 3), with the tear at a random angle per bubble.
+  Drawn by code (`tearSvg` in modules/bubble-wrap/sheet.js), no images.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

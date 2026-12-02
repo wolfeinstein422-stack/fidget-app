@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 1 of 5
+Waiting for your check: 2 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -10,7 +10,7 @@ accepted for now
 
 ## Phase 2 — Fidget spinner and its extras (current; split 2026-12-02 when 5 spinner extras were added; size: 6 features)
 - F3 [passes tests] Fidget spinner
-- F10 [pending] Spinner shapes, including 2 to 6 arms (minor, light testing)
+- F10 [passes tests] Spinner shapes, including 2 to 6 arms (minor, light testing)
   - You'll be able to tap "Shape" on the spinner screen and pick one of
     3 shapes (Classic, Blade, Disc) and 2, 3, 4, 5 or 6 arms. Picture:
     `mockups/f10-spinner-shapes.png`.

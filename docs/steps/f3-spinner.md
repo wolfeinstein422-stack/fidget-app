@@ -27,6 +27,17 @@ Saved data: `fidget.spinner.v1` → `{ "turns": n }` in browser storage.
 - Reduced motion: the spinner still turns, because it only moves when
   you flick it; nothing moves on its own.
 
+## F10 Shapes (2026-12-02)
+- `modules/spinner/shapes.js`: the 3 pictures (Classic, Blade, Disc) for
+  2 to 6 arms, and the saved choice (`fidget.spinner.look.v1` →
+  `{ shape, arms }`; anything odd falls back to Classic, 3 arms).
+- Classic lobes shrink as arms are added so they never touch. Blades are
+  kept inside the picture (a first try poked 1 px past the edge; the
+  screen check now measures every shape and arm count).
+- More arms = more clicks per turn; the click and tick limits count
+  clicks a second, so 6 arms switch to the whir sooner.
+- The home card always shows the classic 3-arm picture.
+
 ## Limits
 - Speed is measured from the last 0.1 s of finger movement; very short
   flicks on slow phones may give less speed.

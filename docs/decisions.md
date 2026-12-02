@@ -75,6 +75,11 @@ Format: date · decision. Why.
   `js/feedback.js` (`createWhir`), and `playClick` got an optional
   volume. Reduced motion doesn't stop the spinner, since it only moves
   when flicked. Details: `docs/steps/f3-spinner.md`.
+- 2026-12-02 · Owner asked to build all spinner features before merging,
+  then chose (on a card) to merge each one as it's ready instead.
+- 2026-12-02 · Spinner shapes (F10): a "Shape" button on the tray opens
+  a panel (room for colours in F11). 3 shapes, 2 to 6 arms; same feel
+  for every shape.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

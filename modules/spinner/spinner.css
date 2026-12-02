@@ -28,3 +28,25 @@
 
 /* Home card picture */
 .pv-spinner { height: 70px; width: 70px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+
+/* Shape button and panel (F10) */
+.sp-shape-btn { position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 42px; padding: 0 16px; border: 0; border-radius: 21px;
+  font: inherit; font-weight: 600; color: var(--accent-ink); background: linear-gradient(var(--accent-2), var(--accent-1));
+  box-shadow: 0 3px 0 var(--accent-edge), 0 6px 10px rgba(0,0,0,.45); }
+.sp-shape-btn:active { box-shadow: 0 1px 0 var(--accent-edge), 0 2px 4px rgba(0,0,0,.45); }
+.sp-panel { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto;
+  padding: 14px 14px 16px; border-radius: 20px 20px 16px 16px; color: var(--ink-light);
+  background: linear-gradient(var(--panel-1), var(--panel-2)); box-shadow: 0 -6px 18px rgba(0,0,0,.5), inset 0 1px 0 var(--panel-hi); }
+.sp-panel[hidden] { display: none; }
+.sp-panel h2 { margin: 0 0 8px; font-size: .78rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-light); }
+.sp-choices { display: flex; gap: 8px; margin-bottom: 14px; }
+.sp-choices button { flex: 1; min-width: 0; min-height: 46px; padding: 6px 0; border: 0; border-radius: 12px; font: inherit; font-weight: 700;
+  color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge); }
+.sp-choices button[aria-pressed="true"] { color: var(--accent-ink); background: linear-gradient(var(--accent-2), var(--accent-1));
+  box-shadow: 0 3px 0 var(--accent-edge), 0 0 0 2px #f0b85a; }
+.sp-shapes button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .85rem; }
+.sp-pick { width: 46px; height: 46px; }
+.sp-done { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 22px; font: inherit; font-weight: 600;
+  color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge); }
+/* Picked shape: keep the plain button so the accent-coloured picture stays visible; the gold ring shows the pick */
+.sp-shapes button[aria-pressed="true"] { color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge), 0 0 0 3px #f0b85a; }

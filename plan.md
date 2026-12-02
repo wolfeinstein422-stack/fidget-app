@@ -24,7 +24,21 @@ accepted for now
     4. Changing the shape while it spins swaps it without stopping it.
   - Not included: colours and finishes (F11), drawing your own shape,
     shapes that feel heavier or lighter.
-- F11 [pending] Spinner colours (its own colour and finish)
+- F11 [pending] Spinner colours (its own colour and finish) (minor, light testing)
+  - You'll be able to give the spinner its own colour and finish in the
+    same panel as its shape (the button is renamed "Style"): "Match app"
+    (follows your accent colour, as now) or one of 10 colours (the 8 app
+    colours plus Black and Silver), and a finish: Glossy, Matte, Metal or
+    Rainbow (the shimmering oil-slick look of real metal spinners).
+  - Done when (on your phone):
+    1. Every colour and finish changes the spinner straight away, on
+       every shape and arm count, without stopping it.
+    2. Each one looks real in every theme, and the blur when it spins fast
+       is the spinner's own colour.
+    3. "Match app" follows your accent colour from Settings; your choice
+       is still there after closing the app.
+  - Not included: a different colour on each arm, choosing any colour
+    you like from a colour wheel, glowing or light-up spinners.
 - F12 [pending] Spinner records and challenges
 - F13 [pending] Spin by tilting the phone (short throwaway phone test first)
 - F14 [pending] Several spinners on screen at once

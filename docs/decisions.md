@@ -57,6 +57,11 @@ Format: date · decision. Why.
   (at least 4.5 to 1, the usual "easy to read" level). Defaults: Dark and
   Teal, the original look. A web app can't read the phone's wallpaper
   colours, so the 8 colours are fixed Material You style shades.
+- 2026-12-02 · Phase 1 closing check: owner chose full tests and a
+  reviewer. The reviewer found 1 real bug (sheet spilling off screen
+  after turning the phone) and 2 minor ones (odd saved filter; first
+  pop after a reload may be silent). The first two are fixed with tests;
+  the third is a browser rule, recorded as a known limit.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

@@ -22,6 +22,9 @@ accepted for now
          off, and "Try it" only clicks.
       4. The All / Calm / Focus buttons on the home screen show only the
          matching modules.
+    - Fix (found by the Phase 1 review, 2026-12-02) [passes tests]: an
+      odd saved filter no longer shows an empty home screen; it falls
+      back to All.
     Not included: the bubble wrap itself (F2), installing to the home
     screen or working offline (Phase 3), dark mode, volume control.
 - F7 [owner-confirmed] Look and feel refresh (style C, Realistic)
@@ -54,6 +57,10 @@ accepted for now
          a new sheet is offered.
       5. Sliding a finger across the sheet pops every bubble it passes
          over, like real bubble wrap; a single tap still pops just one.
+    - Fix (found by the Phase 1 review, 2026-12-02) [passes tests]:
+      turning the phone after popping left the sheet spilling off the
+      screen. A started sheet now shrinks to fit and keeps its popped
+      bubbles; an untouched sheet is redrawn for the new shape.
     Not included: different bubble sizes, daily stats.
     - Fix (asked 2026-12-02) [passes tests]: more pop animation and a new
       popped look. Owner picked style C "snap and tear" from 3 try-it

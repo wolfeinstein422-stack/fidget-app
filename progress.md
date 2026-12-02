@@ -3,7 +3,7 @@ _Last updated: 2 December 2026_
 
 ## Done
 - Setup: notes, GitHub repo (public), GitHub Pages on, Project instructions saved.
-- Phase 1 closed 2026-12-02 (Git label `phase-1-done`): F1, F7, F2, F8,
+- Phase 1 closed 2026-12-02 (Git label `phase-1-done`, see plan.md): F1, F7, F2, F8,
   F9 all owner-confirmed. Full tests and a reviewer run before closing;
   2 bugs it found were fixed and merged.
 

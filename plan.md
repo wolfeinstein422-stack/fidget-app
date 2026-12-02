@@ -6,7 +6,7 @@ accepted for now
 
 ## Done
 - ✅ Phase 0 — Project setup
-- ✅ Phase 1 — Bubble wrap working on your phone: F1 App frame and Settings, F7 Look and feel, F2 Bubble wrap, F8 Counter reset (with a reset in each module), F9 Theme and colour. All owner-confirmed; closed 2026-12-02 after full tests and a reviewer (Git label `phase-1-done`; full details in Git history).
+- ✅ Phase 1 — Bubble wrap working on your phone: F1 App frame and Settings, F7 Look and feel, F2 Bubble wrap, F8 Counter reset (with a reset in each module), F9 Theme and colour. All owner-confirmed; closed 2026-12-02 after full tests and a reviewer (full details in Git history; Git label `phase-1-done` on commit 1fa3949, added by the owner on GitHub because this session cannot add labels).
 
 ## Phase 2 — More modules (current; original size: 4 features)
 - F3 [pending] Fidget spinner

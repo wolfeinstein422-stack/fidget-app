@@ -41,20 +41,25 @@ accepted for now
     you like from a colour wheel, glowing or light-up spinners.
 - F13 [pending] Spin by tilting the phone (minor, light testing; throwaway
   test on the owner's phone 2026-12-03: motion readings work)
-  - You'll be able to switch on "Motion" in the Style panel, then make
-    the spinner move by moving your phone: twist the phone quickly (like
-    a steering wheel) to wind the spinner up, and tilt the phone left or
-    right to keep giving it a gentle push that way. Flicking still works
-    as before. Motion is off until you switch it on.
+  - You'll be able to switch on "Motion" in the Style panel, then spin
+    the spinner by moving your phone (owner added flick and shake
+    2026-12-03). How fast you move sets how fast it spins:
+    - twist or flick the phone (turn it quickly, like a steering wheel
+      or a flick of the wrist): it spins the way you turned;
+    - shake the phone: it spins on in the way it's already going
+      (clockwise if it was still);
+    - hold the phone tilted left or right: a gentle, steady push that way.
+    Flicking the spinner with your finger still works. Motion is off
+    until you switch it on.
   - Done when (on your phone):
-    1. With Motion on, a quick twist of the phone sets the spinner going,
-       and a harder twist spins it faster.
-    2. Holding the phone tilted keeps it turning gently that way; flat,
-       it coasts and stops as usual.
+    1. With Motion on, a slow twist, flick or shake gives a slow spin and
+       a fast one gives a fast spin.
+    2. Holding the phone tilted keeps it turning gently that way; held
+       still and flat, it coasts and stops as usual.
     3. With Motion off, moving the phone does nothing; your choice is
        remembered, and nothing happens while the app is in the background.
-  - Not included: shaking to stop it, motion in the other modules,
-    spinning while the screen is off.
+  - Not included: motion in the other modules, spinning while the screen
+    is off.
 - F14 [pending] Several spinners on screen at once
 
 ## Phase 3 — More modules (original size: 3 features)

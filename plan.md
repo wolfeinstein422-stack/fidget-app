@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 3 of 5
+Waiting for your check: 1 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -9,8 +9,8 @@ accepted for now
 - ✅ Phase 1 — Bubble wrap working on your phone: F1 App frame and Settings, F7 Look and feel, F2 Bubble wrap, F8 Counter reset (with a reset in each module), F9 Theme and colour. All owner-confirmed; closed 2026-12-02 after full tests and a reviewer (full details in Git history; Git label `phase-1-done` on commit 1fa3949, added by the owner on GitHub because this session cannot add labels).
 
 ## Phase 2 — Fidget spinner and its extras (current; split 2026-12-02 when 5 spinner extras were added; size: 6 features)
-- F3 [passes tests] Fidget spinner
-- F10 [passes tests] Spinner shapes, including 2 to 6 arms (minor, light testing)
+- F3 [owner-confirmed] Fidget spinner
+- F10 [owner-confirmed] Spinner shapes, including 2 to 6 arms (minor, light testing)
   - You'll be able to tap "Shape" on the spinner screen and pick one of
     3 shapes (Classic, Blade, Disc) and 2, 3, 4, 5 or 6 arms. Picture:
     `mockups/f10-spinner-shapes.png`.

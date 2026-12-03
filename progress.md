@@ -18,12 +18,12 @@ _Last updated: 2 December 2026_
   wrap from its card is not affected.
 
 - F3 Fidget spinner merged 2026-12-02 (one fix after the owner's try:
-  mild flicks spun too fast); waiting for the owner's check (1 of 5).
+  mild flicks spun too fast); owner-confirmed 2026-12-03.
   Owner chose to merge each spinner feature as it's ready.
 - F10 Spinner shapes (Classic, Blade, Disc; 2 to 6 arms) merged
-  2026-12-02; waiting for the owner's check.
+  2026-12-02; owner-confirmed 2026-12-03.
 - F11 Spinner colours (11 colours, 4 finishes) passes tests; waiting for
-  the owner's check (3 of 5).
+  the owner's check (1 of 5).
 
 ## Next
 - Owner checks F3, F10 and F11 on their phone. Next: F12 Spinner

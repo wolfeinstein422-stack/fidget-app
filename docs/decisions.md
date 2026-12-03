@@ -83,6 +83,9 @@ Format: date · decision. Why.
 - 2026-12-02 · Spinner colours (F11): "Match app" by default, 10 fixed
   colours (the 8 app colours plus Black and Silver) and 4 finishes; the
   panel button is renamed "Style".
+- 2026-12-03 · Records and challenges (F12) moved to the last phase
+  (owner). Spin by moving the phone (F13): owner added flick and shake
+  to twist and tilt; speed follows how fast you move; off by default.
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

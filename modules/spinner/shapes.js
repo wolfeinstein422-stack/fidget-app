@@ -23,7 +23,8 @@ export const COLOUR_NAMES = Object.freeze({ match: 'Match app', teal: 'Teal', bl
   orange: 'Orange', red: 'Red', pink: 'Pink', purple: 'Purple', black: 'Black', silver: 'Silver' });
 export const FINISHES = Object.freeze(['glossy', 'matte', 'metal', 'rainbow']);
 export const FINISH_NAMES = Object.freeze({ glossy: 'Glossy', matte: 'Matte', metal: 'Metal', rainbow: 'Rainbow' });
-export const DEFAULT_LOOK = Object.freeze({ shape: 'classic', arms: 3, colour: 'match', finish: 'glossy' });
+// motion (F13): spin by moving the phone; off until switched on.
+export const DEFAULT_LOOK = Object.freeze({ shape: 'classic', arms: 3, colour: 'match', finish: 'glossy', motion: false });
 
 // The CSS colour settings for a colour ('' for "match", so the app's accent colour shows through).
 export function colourVars(colour) {
@@ -42,6 +43,7 @@ export function cleanLook(look) {
     arms: ARM_CHOICES.includes(look?.arms) ? look.arms : DEFAULT_LOOK.arms,
     colour: Object.hasOwn(COLOURS, look?.colour ?? '') ? look.colour : DEFAULT_LOOK.colour,
     finish: FINISHES.includes(look?.finish) ? look.finish : DEFAULT_LOOK.finish,
+    motion: look?.motion === true,
   };
 }
 

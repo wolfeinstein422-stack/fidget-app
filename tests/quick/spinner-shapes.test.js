@@ -15,12 +15,12 @@ test('3 shapes and 2 to 6 arms; the choice is remembered and odd saved data fall
   const st = fakeStorage();
   assert.deepEqual(loadLook(st), DEFAULT_LOOK);
   saveLook({ shape: 'blade', arms: 6 }, st);
-  assert.deepEqual(loadLook(st), { shape: 'blade', arms: 6, colour: 'match', finish: 'glossy' });
+  assert.deepEqual(loadLook(st), { shape: 'blade', arms: 6, colour: 'match', finish: 'glossy', motion: false });
   for (const junk of ['{', 'null', '{"shape":"star","arms":3}', '{"shape":"disc","arms":7}', '{"shape":"disc","arms":"4"}', '{"arms":1}']) {
     const l = loadLook(fakeStorage({ [LOOK_KEY]: junk }));
     assert.ok(SHAPES.includes(l.shape) && ARM_CHOICES.includes(l.arms), junk);
   }
-  assert.deepEqual(cleanLook({ shape: 'disc', arms: 7 }), { shape: 'disc', arms: 3, colour: 'match', finish: 'glossy' });
+  assert.deepEqual(cleanLook({ shape: 'disc', arms: 7 }), { shape: 'disc', arms: 3, colour: 'match', finish: 'glossy', motion: false });
   assert.deepEqual(loadLook({ getItem() { throw new Error('blocked'); } }), DEFAULT_LOOK);
 });
 
@@ -76,7 +76,7 @@ test('F11: 11 colours and 4 finishes on every shape; "Match app" uses the accent
   }
   const st = fakeStorage();
   saveLook({ shape: 'disc', arms: 2, colour: 'black', finish: 'rainbow' }, st);
-  assert.deepEqual(loadLook(st), { shape: 'disc', arms: 2, colour: 'black', finish: 'rainbow' });
+  assert.deepEqual(loadLook(st), { shape: 'disc', arms: 2, colour: 'black', finish: 'rainbow', motion: false });
   for (const odd of [{ colour: 'gold' }, { colour: 'toString' }, { finish: 'chrome' }, { colour: null, finish: 3 }]) {
     const l = cleanLook({ shape: 'blade', arms: 4, ...odd });
     assert.ok(Object.hasOwn(COLOURS, l.colour) && l.colour !== 'toString' && FINISHES.includes(l.finish), JSON.stringify(odd));

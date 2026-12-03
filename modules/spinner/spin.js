@@ -74,6 +74,7 @@ export function createSpin(arms = ARMS) {
   let speed = 0;
   let held = false;
   let finger = 0;
+  let push = 0;
   let travelled = 0; // total angle turned, either way, not yet counted as whole turns
   let armStep = TURN / arms;
 
@@ -81,17 +82,25 @@ export function createSpin(arms = ARMS) {
     get angle() { return angle; },
     get speed() { return speed; },
     get held() { return held; },
-    get moving() { return held || speed !== 0; },
+    get moving() { return held || speed !== 0 || push !== 0; },
     hold() { held = true; finger = 0; },
     drag(fingerSpeedNow) { finger = Number.isFinite(fingerSpeedNow) ? fingerSpeedNow : 0; },
     // Let go. A flick that is faster than the spinner (or the other way) sets its new speed.
     letGo(fingerSpeedNow = 0) {
       held = false;
       finger = 0;
-      const throwSpeed = flickSpeed(fingerSpeedNow);
-      if (Math.abs(throwSpeed) < MIN_FLICK) return;
-      if (Math.sign(throwSpeed) !== Math.sign(speed) || Math.abs(throwSpeed) > Math.abs(speed)) speed = throwSpeed;
+      this.fling(flickSpeed(fingerSpeedNow));
     },
+    // Throw it at this speed (a flick, or moving the phone): only if that's faster, or the other way.
+    // Returns true when the speed changed.
+    fling(throwSpeed) {
+      const t = clampSpeed(throwSpeed);
+      if (Math.abs(t) < MIN_FLICK) return false;
+      if (Math.sign(t) !== Math.sign(speed) || Math.abs(t) > Math.abs(speed)) { speed = t; return true; }
+      return false;
+    },
+    // A steady push (radians per second, every second), from holding the phone tilted (F13). 0 = none.
+    setPush(by) { push = Number.isFinite(by) ? by : 0; },
     push(by) { speed = clampSpeed(speed + by); },
     stop() { speed = 0; },
     // A different number of arms (F10): only changes how many clicks a turn makes.
@@ -103,9 +112,10 @@ export function createSpin(arms = ARMS) {
         const pull = Math.abs(finger) > FINGER_STILL ? GRIP : BRAKE;
         speed += (finger - speed) * (1 - Math.exp(-pull * t));
       }
+      speed += push * t;
       const drag = (DRAG_STEADY + DRAG_SPEED * Math.abs(speed)) * t;
       speed = Math.sign(speed) * Math.max(0, Math.abs(speed) - drag);
-      if (!held && Math.abs(speed) < STOPPED) speed = 0;
+      if (!held && !push && Math.abs(speed) < STOPPED) speed = 0;
       speed = clampSpeed(speed);
       const before = Math.floor(angle / armStep);
       angle += speed * t;

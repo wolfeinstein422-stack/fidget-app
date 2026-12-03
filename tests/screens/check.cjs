@@ -1,4 +1,4 @@
-// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9, F3 and F10 checks.
+// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9, F3, F10 and F11 checks.
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -511,7 +511,7 @@ function fail(msg) { throw new Error(msg); }
           await panel.locator(`[data-arms="${n}"]`).click();
           const got = await page.evaluate(() => { const st = document.querySelector('.sp-stage'); const sv = document.querySelector('.sp-rotor svg'); const b = sv.getBBox(); return { look: `${st.dataset.shape},${st.dataset.arms}`, inside: b.x >= -160 && b.y >= -160 && b.x + b.width <= 160 && b.y + b.height <= 160 }; });
           if (got.look !== `${shape},${n}` || !got.inside) fail(`${label}: ${shape} with ${n} arms not shown right ${JSON.stringify(got)}`);
-          if ((await panel.locator('[aria-pressed="true"]').count()) !== 2) fail(`${label}: picked shape and arms not marked`);
+          if ((await panel.locator('[aria-pressed="true"]').count()) !== 4) fail(`${label}: picked shape, arms, colour and finish not marked (one each)`);
         }
       }
       await panel.locator('[data-shape="disc"]').click();
@@ -527,13 +527,55 @@ function fail(msg) { throw new Error(msg); }
       await panel.locator('[data-arms="6"]').click();
       await page.waitForTimeout(300);
       if ((await rpm()) < 60) fail(`${label}: changing shape stopped the spinner (${await rpm()} per minute)`);
-      // Touching the spinner puts the panel away
-      const [sx, sy] = await centre();
-      await page.mouse.click(sx, sy + 40);
+      // Touching the tray (the part the panel doesn't cover) puts the panel away
+      const tray = await stage.boundingBox();
+      await page.mouse.click(tray.x + 30, tray.y + 30);
       if (await panel.isVisible()) fail(`${label}: touching the spinner did not close the Shape panel`);
       await page.reload();
       await stage.waitFor();
       if ((await page.evaluate(() => [document.querySelector('.sp-stage').dataset.shape, document.querySelector('.sp-stage').dataset.arms].join())) !== 'blade,6') fail(`${label}: shape and arms not remembered`);
+      // F11 Colours and finishes: 11 colours, 4 finishes, straight away, remembered; blur takes the colour
+      if ((await shapeBtn.innerText()).trim() !== 'Style') fail(`${label}: panel button not renamed Style`);
+      await shapeBtn.click();
+      if ((await panel.locator('[data-colour]').count()) !== 11 || (await panel.locator('[data-finish]').count()) !== 4) fail(`${label}: Style panel should show 11 colours and 4 finishes`);
+      const colourOf = () => page.evaluate(() => {
+        const toRgb = (v) => { const d = document.createElement('i'); d.style.color = v; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+        const sv = document.querySelector('.sp-rotor svg');
+        return { arm: getComputedStyle(sv.querySelector('stop')).stopColor, accent: toRgb(getComputedStyle(document.documentElement).getPropertyValue('--accent-2')),
+          colour: sv.dataset.spColour, finish: sv.dataset.spFinish, blur: getComputedStyle(document.querySelector('.sp-blur')).backgroundImage };
+      });
+      const lights = { teal: 'rgb(68, 120, 110)', blue: 'rgb(70, 115, 179)', yellow: 'rgb(235, 197, 77)', black: 'rgb(72, 72, 78)', silver: 'rgb(227, 230, 234)' };
+      for (const [colour, rgbLight] of Object.entries(lights)) {
+        await panel.locator(`[data-colour="${colour}"]`).click();
+        const c = await colourOf();
+        if (c.colour !== colour || c.arm !== rgbLight) fail(`${label}: colour ${colour} not on the spinner ${JSON.stringify(c)}`);
+      }
+      await panel.locator('[data-colour="silver"]').click();
+      if (!/200, 205, 212/.test((await colourOf()).blur)) fail(`${label}: speed blur does not take the spinner's colour`);
+      await panel.locator('[data-colour="match"]').click();
+      const m = await colourOf();
+      if (m.arm !== m.accent) fail(`${label}: Match app does not use the accent colour ${JSON.stringify(m)}`);
+      for (const finish of ['matte', 'metal', 'rainbow', 'glossy']) {
+        await panel.locator(`[data-finish="${finish}"]`).click();
+        if ((await colourOf()).finish !== finish) fail(`${label}: finish ${finish} not on the spinner`);
+      }
+      const pfit2 = await page.evaluate(() => { const r = document.querySelector('.sp-panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth; });
+      if (!pfit2) fail(`${label}: Style panel does not fit with colours and finishes`);
+      // Changing colour while it spins keeps it spinning; the choice is remembered
+      await panel.getByRole('button', { name: 'Done' }).scrollIntoViewIfNeeded();
+      await panel.getByRole('button', { name: 'Done' }).click();
+      await stage.focus();
+      await page.keyboard.press(' ');
+      await page.keyboard.press(' ');
+      await shapeBtn.click();
+      await panel.locator('[data-colour="purple"]').click();
+      await panel.locator('[data-finish="rainbow"]').click();
+      await page.waitForTimeout(300);
+      if ((await rpm()) < 60) fail(`${label}: changing colour stopped the spinner`);
+      await page.reload();
+      await stage.waitFor();
+      const kept2 = await colourOf();
+      if (kept2.colour !== 'purple' || kept2.finish !== 'rainbow') fail(`${label}: colour and finish not remembered ${JSON.stringify(kept2)}`);
       if (process.argv.includes('--shots') && label === 'phone') {
         const dir = process.argv[process.argv.indexOf('--shots') + 1];
         await shapeBtn.click();
@@ -541,11 +583,11 @@ function fail(msg) { throw new Error(msg); }
         await panel.locator('[data-arms="5"]').click();
         await page.screenshot({ path: `${dir}/spinner-panel.png` });
         await panel.getByRole('button', { name: 'Done' }).click();
-        for (const [shape, n] of [['blade', 3], ['disc', 4], ['classic', 6]]) {
-          await page.evaluate(([sh, a]) => localStorage.setItem('fidget.spinner.look.v1', JSON.stringify({ shape: sh, arms: a })), [shape, n]);
+        for (const [shape, n, colour, finish] of [['blade', 3, 'red', 'metal'], ['disc', 4, 'black', 'rainbow'], ['classic', 6, 'silver', 'metal'], ['classic', 3, 'blue', 'matte']]) {
+          await page.evaluate((l) => localStorage.setItem('fidget.spinner.look.v1', JSON.stringify(l)), { shape, arms: n, colour, finish });
           await page.reload();
           await stage.waitFor();
-          await page.screenshot({ path: `${dir}/spinner-${shape}-${n}.png` });
+          await page.screenshot({ path: `${dir}/spinner-${shape}-${n}-${colour}-${finish}.png` });
         }
       }
       // Turning the phone: the spinner still fits

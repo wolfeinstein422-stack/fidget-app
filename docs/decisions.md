@@ -80,6 +80,9 @@ Format: date · decision. Why.
 - 2026-12-02 · Spinner shapes (F10): a "Shape" button on the tray opens
   a panel (room for colours in F11). 3 shapes, 2 to 6 arms; same feel
   for every shape.
+- 2026-12-02 · Spinner colours (F11): "Match app" by default, 10 fixed
+  colours (the 8 app colours plus Black and Silver) and 4 finishes; the
+  panel button is renamed "Style".
 
 ## Sources and licences of outside material
 Ideas only, no code copied (checked 2026-12-01):

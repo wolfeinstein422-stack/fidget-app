@@ -23,7 +23,7 @@
 .sp-blur { border-radius: 50%; opacity: 0;
   background:
     radial-gradient(circle, transparent 0 44%, rgba(190,190,190,.32) 46% 76%, transparent 78%),
-    radial-gradient(circle, rgba(var(--accent-rgb), .7) 0 30%, rgba(var(--accent-rgb), .35) 60%, rgba(var(--accent-rgb), .15) 86%, transparent 88%); }
+    radial-gradient(circle, rgba(var(--sp-rgb, var(--accent-rgb)), .7) 0 30%, rgba(var(--sp-rgb, var(--accent-rgb)), .35) 60%, rgba(var(--sp-rgb, var(--accent-rgb)), .15) 86%, transparent 88%); }
 .sp-hint { margin: 10px 0 0; text-align: center; color: var(--muted-light); font-size: .9rem; }
 
 /* Home card picture */
@@ -50,3 +50,16 @@
   color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge); }
 /* Picked shape: keep the plain button so the accent-coloured picture stays visible; the gold ring shows the pick */
 .sp-shapes button[aria-pressed="true"] { color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge), 0 0 0 3px #f0b85a; }
+
+/* Colours and finishes (F11) */
+.sp-colours { flex-wrap: wrap; gap: 10px; }
+.sp-choices .sp-swatch { flex: none; width: 40px; min-height: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: .7rem;
+  color: var(--accent-ink); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), transparent 55%),
+  linear-gradient(135deg, var(--sp-2, var(--accent-2)), var(--sp-1, var(--accent-1)));
+  box-shadow: 0 2px 0 var(--sp-edge, var(--accent-edge)), inset 0 0 0 2px rgba(0,0,0,.15); }
+.sp-choices .sp-swatch[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), transparent 55%),
+  linear-gradient(135deg, var(--sp-2, var(--accent-2)), var(--sp-1, var(--accent-1)));
+  box-shadow: 0 2px 0 var(--sp-edge, var(--accent-edge)), 0 0 0 3px var(--panel-1), 0 0 0 6px #f0b85a; }
+.sp-finishes button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .8rem; }
+.sp-finishes button[aria-pressed="true"] { color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge), 0 0 0 3px #f0b85a; }
+.sp-pic { display: block; line-height: 0; }

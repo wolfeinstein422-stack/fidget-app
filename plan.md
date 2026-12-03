@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 2 of 5
+Waiting for your check: 1 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -9,8 +9,8 @@ accepted for now
 - ✅ Phase 1 — Bubble wrap working on your phone: F1 App frame and Settings, F7 Look and feel, F2 Bubble wrap, F8 Counter reset (with a reset in each module), F9 Theme and colour. All owner-confirmed; closed 2026-12-02 after full tests and a reviewer (full details in Git history; Git label `phase-1-done` on commit 1fa3949, added by the owner on GitHub because this session cannot add labels).
 
 ## Phase 2 — Fidget spinner and its extras (current; split 2026-12-02 when 5 spinner extras were added; size: 6 features)
-- F3 [passes tests] Fidget spinner
-- F10 [passes tests] Spinner shapes, including 2 to 6 arms (minor, light testing)
+- F3 [owner-confirmed] Fidget spinner
+- F10 [owner-confirmed] Spinner shapes, including 2 to 6 arms (minor, light testing)
   - You'll be able to tap "Shape" on the spinner screen and pick one of
     3 shapes (Classic, Blade, Disc) and 2, 3, 4, 5 or 6 arms. Picture:
     `mockups/f10-spinner-shapes.png`.
@@ -24,7 +24,21 @@ accepted for now
     4. Changing the shape while it spins swaps it without stopping it.
   - Not included: colours and finishes (F11), drawing your own shape,
     shapes that feel heavier or lighter.
-- F11 [pending] Spinner colours (its own colour and finish)
+- F11 [passes tests] Spinner colours (its own colour and finish) (minor, light testing)
+  - You'll be able to give the spinner its own colour and finish in the
+    same panel as its shape (the button is renamed "Style"): "Match app"
+    (follows your accent colour, as now) or one of 10 colours (the 8 app
+    colours plus Black and Silver), and a finish: Glossy, Matte, Metal or
+    Rainbow (the shimmering oil-slick look of real metal spinners).
+  - Done when (on your phone):
+    1. Every colour and finish changes the spinner straight away, on
+       every shape and arm count, without stopping it.
+    2. Each one looks real in every theme, and the blur when it spins fast
+       is the spinner's own colour.
+    3. "Match app" follows your accent colour from Settings; your choice
+       is still there after closing the app.
+  - Not included: a different colour on each arm, choosing any colour
+    you like from a colour wheel, glowing or light-up spinners.
 - F12 [pending] Spinner records and challenges
 - F13 [pending] Spin by tilting the phone (short throwaway phone test first)
 - F14 [pending] Several spinners on screen at once

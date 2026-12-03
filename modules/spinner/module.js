@@ -2,7 +2,8 @@ import { registerModule } from '../../js/registry.js';
 import { playClick, buzz, createWhir } from '../../js/feedback.js';
 import { createOdometer } from '../../js/odometer.js';
 import { addResetButton } from '../../js/reset-button.js';
-import { SHAPES, SHAPE_NAMES, ARM_CHOICES, loadLook, saveLook, spinnerSvg } from './shapes.js';
+import { SHAPES, SHAPE_NAMES, ARM_CHOICES, COLOURS, COLOUR_NAMES, FINISHES, FINISH_NAMES, colourVars, loadLook, saveLook, spinnerSvg }
+  from './shapes.js';
 import { loadTurns, saveTurns, createSpin, fingerSpeed, angleDiff, turnsPerSecond, perMinute, feelFor, blurFor }
   from './spin.js';
 
@@ -26,15 +27,21 @@ function open({ body }) {
         <div class="sp-blur"></div>
         <div class="sp-rotor"></div>
       </div>
-      <button class="sp-shape-btn press" type="button" aria-expanded="false" aria-controls="sp-shape-panel">Shape</button>
+      <button class="sp-shape-btn press" type="button" aria-expanded="false" aria-controls="sp-shape-panel">Style</button>
     </div>
-    <div class="sp-panel" id="sp-shape-panel" role="dialog" aria-label="Spinner shape" hidden>
+    <div class="sp-panel" id="sp-shape-panel" role="dialog" aria-label="Spinner style" hidden>
       <h2>Shape</h2>
       <div class="sp-choices sp-shapes">${SHAPES.map((sh) => `<button type="button" class="press" data-shape="${sh}" aria-pressed="false">
-        ${spinnerSvg({ shape: sh, arms: 3 }, 'sp-pick')}<span>${SHAPE_NAMES[sh]}</span></button>`).join('')}</div>
+        <span class="sp-pic"></span><span>${SHAPE_NAMES[sh]}</span></button>`).join('')}</div>
       <h2>Arms</h2>
       <div class="sp-choices sp-arms">${ARM_CHOICES.map((n) => `<button type="button" class="press" data-arms="${n}" aria-pressed="false"
         aria-label="${n} arms">${n}</button>`).join('')}</div>
+      <h2>Colour</h2>
+      <div class="sp-choices sp-colours">${Object.keys(COLOURS).map((c) => `<button type="button" class="sp-swatch press" data-colour="${c}"
+        aria-pressed="false" aria-label="${COLOUR_NAMES[c]}" title="${COLOUR_NAMES[c]}" style="${colourVars(c)}">${c === 'match' ? 'App' : ''}</button>`).join('')}</div>
+      <h2>Finish</h2>
+      <div class="sp-choices sp-finishes">${FINISHES.map((f) => `<button type="button" class="press" data-finish="${f}" aria-pressed="false">
+        <span class="sp-pic"></span><span>${FINISH_NAMES[f]}</span></button>`).join('')}</div>
       <button class="sp-done press" type="button">Done</button>
     </div>
     <p class="sp-hint">Flick it to spin · press and hold to slow it down</p>`;
@@ -51,7 +58,7 @@ function open({ body }) {
     onReset: () => { total = 0; unsaved = 0; saveTurns(0); odo.set(0); },
   });
 
-  // Shape and number of arms (F10). Changing them swaps the picture without stopping the spin.
+  // Shape and number of arms (F10), colour and finish (F11). Changing them swaps the picture without stopping the spin.
   let look = loadLook();
   const spin = createSpin(look.arms);
   const panel = body.querySelector('.sp-panel');
@@ -61,8 +68,18 @@ function open({ body }) {
     spin.setArms(look.arms);
     panel.querySelectorAll('[data-shape]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shape === look.shape)));
     panel.querySelectorAll('[data-arms]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.arms) === look.arms)));
+    panel.querySelectorAll('[data-colour]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.colour === look.colour)));
+    panel.querySelectorAll('[data-finish]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finish === look.finish)));
+    // Small pictures in the panel show the spinner's own colour and finish
+    panel.querySelectorAll('[data-shape] .sp-pic').forEach((el) => {
+      el.innerHTML = spinnerSvg({ ...look, shape: el.parentElement.dataset.shape, arms: 3 }, 'sp-pick'); });
+    panel.querySelectorAll('[data-finish] .sp-pic').forEach((el) => {
+      el.innerHTML = spinnerSvg({ ...look, shape: 'disc', arms: 3, finish: el.parentElement.dataset.finish }, 'sp-pick'); });
+    spinnerEl.setAttribute('style', colourVars(look.colour)); // the speed blur takes the spinner's colour
     stage.dataset.shape = look.shape;
     stage.dataset.arms = String(look.arms);
+    stage.dataset.colour = look.colour;
+    stage.dataset.finish = look.finish;
   }
   function setPanel(open) {
     panel.hidden = !open;
@@ -73,9 +90,11 @@ function open({ body }) {
   body.querySelector('.sp-done').addEventListener('click', () => { buzz('tick'); setPanel(false); shapeBtn.focus(); });
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); setPanel(false); shapeBtn.focus(); } });
   panel.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-shape], [data-arms]');
-    if (!b) return;
-    look = saveLook(b.dataset.shape ? { ...look, shape: b.dataset.shape } : { ...look, arms: Number(b.dataset.arms) });
+    const b = e.target.closest('button'); // (the small pictures inside carry data too, so look for the button)
+    if (!b || !panel.contains(b) || b.classList.contains('sp-done')) return;
+    const d = b.dataset;
+    look = saveLook({ ...look, ...(d.shape && { shape: d.shape }), ...(d.arms && { arms: Number(d.arms) }),
+      ...(d.colour && { colour: d.colour }), ...(d.finish && { finish: d.finish }) });
     showLook();
     playClick(1.05);
     buzz('tick');
@@ -163,7 +182,7 @@ function open({ body }) {
 
   // Keyboard: Space or right arrow spins it on (one turn a second more), left arrow the other way.
   stage.addEventListener('keydown', (e) => {
-    if (e.target !== stage) return; // keys on the Shape button are for the button
+    if (e.target !== stage) return; // keys on the Style button are for the button
     const pushes = { ' ': 1, ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
     if (e.key in pushes) {
       e.preventDefault();

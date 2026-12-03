@@ -53,6 +53,24 @@ Saved data: `fidget.spinner.v1` → `{ "turns": n }` in browser storage.
 - The panel covers most of the spinner while open; the small pictures
   in it show the current colour and finish.
 
+## F13 Motion (2026-12-03)
+- `modules/spinner/motion.js` turns the phone's readings into spins.
+  Twist (rotation rate around the screen, "alpha"): clockwise twist spins
+  clockwise, through the same strength curve as a finger flick; under
+  60°/s is ignored; the twist back within 0.4 s is ignored (a wrist
+  flick comes back). Shake (movement over 6 m/s²) or a forward/sideways
+  flick (over 120°/s): strength only, so it keeps the current direction.
+  Tilt over 8° left/right: steady push of 1.5 × sin(tilt), so about
+  100-150 turns a minute when held at 30-40°.
+- Off by default; saved as `motion` in the look choice. Listens only
+  while the spinner screen is open and Motion is on. Newer Chrome has a
+  permission step that may answer "prompt" and still send readings, so
+  only "denied" counts as refused; if nothing arrives in 3 s a hint
+  points to Chrome's Motion sensors site setting.
+- Limits: the numbers are first guesses (tests use made-up readings);
+  tilt uses the phone's upright left/right, so sideways (landscape) it
+  reacts to the wrong direction.
+
 ## Limits
 - Speed is measured from the last 0.1 s of finger movement; very short
   flicks on slow phones may give less speed.

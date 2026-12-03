@@ -63,3 +63,14 @@
 .sp-finishes button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .8rem; }
 .sp-finishes button[aria-pressed="true"] { color: var(--btn-ink); background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge), 0 0 0 3px #f0b85a; }
 .sp-pic { display: block; line-height: 0; }
+
+/* Motion switch (F13) */
+.sp-motion { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; margin-bottom: 14px; padding: 0 14px; border: 0;
+  border-radius: 12px; font: inherit; font-weight: 600; text-align: left; color: var(--btn-ink);
+  background: linear-gradient(var(--btn-1), var(--btn-2)); box-shadow: 0 3px 0 var(--btn-edge); }
+.sp-motion-dot { flex: none; position: relative; width: 44px; height: 24px; border-radius: 12px; background: var(--well); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+.sp-motion-dot::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fafafa, #a9a9a9 60%, #6d6d6d); transition: transform .25s var(--spring); }
+.sp-motion[aria-pressed="true"] .sp-motion-dot { background: linear-gradient(var(--accent-2), var(--accent-1)); }
+.sp-motion[aria-pressed="true"] .sp-motion-dot::after { transform: translateX(20px); }
+.sp-motion-note { margin: -6px 0 12px; font-size: .85rem; color: var(--muted-light); }

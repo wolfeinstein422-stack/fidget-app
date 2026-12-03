@@ -1,4 +1,4 @@
-// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9, F3, F10 and F11 checks.
+// Screen check: opens the app in a phone-sized browser and walks the F1, F7, F2, F8, F9, F3, F10, F11 and F13 checks.
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -576,6 +576,52 @@ function fail(msg) { throw new Error(msg); }
       await stage.waitFor();
       const kept2 = await colourOf();
       if (kept2.colour !== 'purple' || kept2.finish !== 'rainbow') fail(`${label}: colour and finish not remembered ${JSON.stringify(kept2)}`);
+      // F13 Motion: off at first; on, a twist of the phone spins it, tilting keeps it going; off again, nothing
+      await stage.focus();
+      await page.keyboard.press('Escape');
+      const motionBtn = panel.locator('.sp-motion');
+      const phoneMoves = (alpha, accel = 0) => page.evaluate(([a, g]) => dispatchEvent(new DeviceMotionEvent('devicemotion',
+        { rotationRate: { alpha: a, beta: 0, gamma: 0 }, acceleration: { x: g, y: 0, z: 0 }, interval: 16 })), [alpha, accel]);
+      const phoneTilts = (gamma) => page.evaluate((g) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 20, gamma: g })), gamma);
+      await shapeBtn.click();
+      if ((await motionBtn.getAttribute('aria-pressed')) !== 'false') fail(`${label}: Motion not off at first`);
+      await phoneMoves(-900);
+      await page.waitForTimeout(300);
+      if ((await rpm()) !== 0) fail(`${label}: moving the phone spun it with Motion off`);
+      await motionBtn.click();
+      // Switching on may first ask the browser for permission, so give it a moment
+      await page.waitForFunction(() => document.querySelector('.sp-motion').getAttribute('aria-pressed') === 'true', null, { timeout: 2000 }).catch(() => {});
+      if ((await motionBtn.getAttribute('aria-pressed')) !== 'true' || !/On/.test(await motionBtn.innerText())) fail(`${label}: Motion did not switch on`);
+      await panel.getByRole('button', { name: 'Done' }).click();
+      await phoneMoves(-250);
+      await page.waitForTimeout(300);
+      const slowTwist = await rpm();
+      await stage.focus(); await page.keyboard.press('Escape');
+      await phoneMoves(-1400);
+      await page.waitForTimeout(300);
+      const fastTwist = await rpm();
+      if (!(slowTwist > 0 && fastTwist > slowTwist * 2)) fail(`${label}: twist speed not set by how fast you twist (${slowTwist} then ${fastTwist})`);
+      await stage.focus(); await page.keyboard.press('Escape');
+      await phoneMoves(0, 25);
+      await page.waitForTimeout(300);
+      if ((await rpm()) <= 0) fail(`${label}: shaking the phone did not spin it`);
+      await stage.focus(); await page.keyboard.press('Escape');
+      await phoneTilts(40);
+      await page.waitForTimeout(2500);
+      const tilted = await rpm();
+      if (tilted <= 0) fail(`${label}: holding the phone tilted did not turn it`);
+      await phoneTilts(0);
+      await page.reload();
+      await stage.waitFor();
+      if ((await page.evaluate(() => document.querySelector('.sp-stage').dataset.motion)) !== 'true') fail(`${label}: Motion choice not remembered`);
+      await shapeBtn.click();
+      await motionBtn.click();
+      await page.waitForFunction(() => document.querySelector('.sp-motion').getAttribute('aria-pressed') === 'false', null, { timeout: 2000 }).catch(() => {});
+      await panel.getByRole('button', { name: 'Done' }).click();
+      await phoneMoves(-1400);
+      await phoneTilts(40);
+      await page.waitForTimeout(500);
+      if ((await rpm()) !== 0) fail(`${label}: phone still moves the spinner after Motion was switched off`);
       if (process.argv.includes('--shots') && label === 'phone') {
         const dir = process.argv[process.argv.indexOf('--shots') + 1];
         await shapeBtn.click();

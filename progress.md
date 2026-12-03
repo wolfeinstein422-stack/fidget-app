@@ -27,8 +27,10 @@ _Last updated: 2 December 2026_
 
 ## Next
 - F12 Records and challenges moved to the last phase (owner, 2026-12-03).
-- F13 Spin by tilting: throwaway tilt test worked on the owner's phone
-  (page deleted). Plan written, waiting for the owner's OK.
+- F13 Spin by moving the phone (twist, flick, shake, tilt) passes tests
+  with made-up phone readings; strengths are first guesses, to tune on
+  the owner's phone (2 of 5 waiting: F11, F13).
+- Next after F13: F14 Several spinners on screen at once (plan, OK).
 
 ## Open questions
 - none

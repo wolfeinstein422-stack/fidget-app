@@ -4,6 +4,7 @@ import { createOdometer } from '../../js/odometer.js';
 import { addResetButton } from '../../js/reset-button.js';
 import { SHAPES, SHAPE_NAMES, ARM_CHOICES, COLOURS, COLOUR_NAMES, FINISHES, FINISH_NAMES, colourVars, loadLook, saveLook, spinnerSvg }
   from './shapes.js';
+import { createMotion } from './motion.js';
 import { loadTurns, saveTurns, createSpin, fingerSpeed, angleDiff, turnsPerSecond, perMinute, feelFor, blurFor }
   from './spin.js';
 
@@ -42,6 +43,10 @@ function open({ body }) {
       <h2>Finish</h2>
       <div class="sp-choices sp-finishes">${FINISHES.map((f) => `<button type="button" class="press" data-finish="${f}" aria-pressed="false">
         <span class="sp-pic"></span><span>${FINISH_NAMES[f]}</span></button>`).join('')}</div>
+      <h2>Motion</h2>
+      <button type="button" class="sp-motion press" aria-pressed="false">
+        <span class="sp-motion-dot" aria-hidden="true"></span><span class="sp-motion-text">Spin by moving the phone: Off</span></button>
+      <p class="sp-motion-note" hidden></p>
       <button class="sp-done press" type="button">Done</button>
     </div>
     <p class="sp-hint">Flick it to spin · press and hold to slow it down</p>`;
@@ -80,6 +85,11 @@ function open({ body }) {
     stage.dataset.arms = String(look.arms);
     stage.dataset.colour = look.colour;
     stage.dataset.finish = look.finish;
+    stage.dataset.motion = String(look.motion);
+    const mBtn = panel.querySelector('.sp-motion');
+    mBtn.setAttribute('aria-pressed', String(look.motion));
+    mBtn.querySelector('.sp-motion-text').textContent = `Spin by moving the phone: ${look.motion ? 'On' : 'Off'}`;
+    setMotion(look.motion);
   }
   function setPanel(open) {
     panel.hidden = !open;
@@ -92,6 +102,7 @@ function open({ body }) {
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button'); // (the small pictures inside carry data too, so look for the button)
     if (!b || !panel.contains(b) || b.classList.contains('sp-done')) return;
+    if (b.classList.contains('sp-motion')) { switchMotion(); return; }
     const d = b.dataset;
     look = saveLook({ ...look, ...(d.shape && { shape: d.shape }), ...(d.arms && { arms: Number(d.arms) }),
       ...(d.colour && { colour: d.colour }), ...(d.finish && { finish: d.finish }) });
@@ -99,6 +110,62 @@ function open({ body }) {
     playClick(1.05);
     buzz('tick');
   });
+  // F13: spin by moving the phone. Listens only while Motion is on and this screen is open.
+  const motion = createMotion(spin);
+  const note = panel.querySelector('.sp-motion-note');
+  let listening = false;
+  let heard = false, quietTimer = 0;
+  const onMove = (e) => {
+    heard = true;
+    if (document.hidden) return;
+    if (motion.move(e.rotationRate, e.acceleration ?? null, performance.now())) wake();
+  };
+  const onTilt = (e) => {
+    if (document.hidden || e.gamma == null) return;
+    if (motion.tilt(e.gamma)) wake();
+  };
+  function setMotion(on) {
+    if (on === listening) return;
+    listening = on;
+    if (on) { addEventListener('devicemotion', onMove); addEventListener('deviceorientation', onTilt); }
+    else { removeEventListener('devicemotion', onMove); removeEventListener('deviceorientation', onTilt); motion.stop(); }
+  }
+  async function switchMotion() {
+    const on = !look.motion;
+    note.hidden = true;
+    if (on) {
+      // Some phones ask first (iPhones, newer Chrome).
+      try {
+        for (const E of [globalThis.DeviceMotionEvent, globalThis.DeviceOrientationEvent]) {
+          // Only a clear "denied" stops it: some browsers answer "prompt" and still send readings.
+          if (E && typeof E.requestPermission === 'function' && (await E.requestPermission()) === 'denied') throw new Error('refused');
+        }
+      } catch {
+        note.textContent = "This phone didn't allow motion, so it stays off.";
+        note.hidden = false;
+        buzz('nudge');
+        return;
+      }
+      if (!globalThis.DeviceMotionEvent && !globalThis.DeviceOrientationEvent) {
+        note.textContent = "This device can't tell the app how it moves (computers usually can't).";
+        note.hidden = false;
+      }
+    }
+    look = saveLook({ ...look, motion: on });
+    showLook();
+    playClick(on ? 1.1 : 0.8);
+    buzz('tap');
+    if (on) {
+      heard = false;
+      clearTimeout(quietTimer);
+      quietTimer = setTimeout(() => {
+        if (look.motion && !heard && !document.hidden) {
+          note.textContent = 'No movement readings yet. If moving the phone does nothing, check Chrome → Site settings → Motion sensors.';
+          note.hidden = false;
+        }
+      }, 3000);
+    }
+  }
   showLook();
   const whir = createWhir();
   let unsaved = 0;
@@ -197,7 +264,7 @@ function open({ body }) {
   });
 
   // App hidden (phone locked, other app): go quiet and save. It carries on when you come back.
-  const onHide = () => { if (document.hidden) { whir.stop(); save(); } };
+  const onHide = () => { if (document.hidden) { whir.stop(); save(); motion.stop(); } };
   document.addEventListener('visibilitychange', onHide);
 
   render();
@@ -207,6 +274,8 @@ function open({ body }) {
     whir.stop();
     save();
     document.removeEventListener('visibilitychange', onHide);
+    setMotion(false);
+    clearTimeout(quietTimer);
   };
 }
 

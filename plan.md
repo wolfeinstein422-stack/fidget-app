@@ -1,6 +1,6 @@
 # plan.md
 
-Waiting for your check: 1 of 5
+Waiting for your check: 2 of 5
 Status words: pending · in progress · passes tests · owner-confirmed ·
 accepted for now
 
@@ -39,7 +39,7 @@ accepted for now
        is still there after closing the app.
   - Not included: a different colour on each arm, choosing any colour
     you like from a colour wheel, glowing or light-up spinners.
-- F13 [pending] Spin by tilting the phone (minor, light testing; throwaway
+- F13 [passes tests] Spin by tilting the phone (minor, light testing; throwaway
   test on the owner's phone 2026-12-03: motion readings work)
   - You'll be able to switch on "Motion" in the Style panel, then spin
     the spinner by moving your phone (owner added flick and shake

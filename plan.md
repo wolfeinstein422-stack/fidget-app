@@ -39,7 +39,27 @@ accepted for now
        is still there after closing the app.
   - Not included: a different colour on each arm, choosing any colour
     you like from a colour wheel, glowing or light-up spinners.
-- F12 [pending] Spinner records and challenges
+- F12 [pending] Spinner records and challenges (minor, light testing)
+  - You'll be able to tap "Records" on the spinner screen to see your
+    best spins (longest spin, top speed, most turns in one spin) and a
+    list of 8 challenges that tick off as you do them. A "New record!"
+    or "Challenge done!" note pops up with a little buzz when it
+    happens. Picture: `mockups/f12-spinner-records.png`.
+  - The 8 challenges: spin for 30 seconds; spin for a whole minute;
+    reach 600 per minute; reach 1,200 per minute; brake it to a stop
+    from over 600 per minute; spin it the other way; try every shape;
+    10,000 turns in total. Unfinished ones show how close you are.
+  - Done when (on your phone):
+    1. After a spin, the Records panel shows the right longest spin, top
+       speed and most turns; a better spin replaces them and shows the
+       pop-up note.
+    2. Each challenge ticks off the first time you do it, with its note,
+       and stays ticked after closing the app.
+    3. The Turns Reset button and Settings → Reset counters clear Turns
+       only; the Records panel has its own "Clear records" button (asks
+       first) that clears records and challenges.
+  - Not included: sharing records, comparing with other people, daily
+    challenges, rewards that unlock things.
 - F13 [pending] Spin by tilting the phone (short throwaway phone test first)
 - F14 [pending] Several spinners on screen at once
 

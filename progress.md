@@ -26,8 +26,9 @@ _Last updated: 2 December 2026_
   waiting for the owner's check (1 of 5).
 
 ## Next
-- F12 Spinner records and challenges: plan written, waiting for the
-  owner's OK.
+- F12 Records and challenges moved to the last phase (owner, 2026-12-03).
+- Next: F13 Spin by tilting the phone. First a throwaway tilt test page
+  (experiments/tilt-test.html, delete after) for the owner's phone.
 
 ## Open questions
 - none

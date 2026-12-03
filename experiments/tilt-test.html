@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilt test (throwaway)</title>
+<!-- Throwaway test for F13: does this phone let a web page read its tilt and twist? Delete after F13 is decided. -->
+<style>
+  body { margin: 0; padding: 16px; font: 18px system-ui, sans-serif; background: #24211e; color: #f3ede4; }
+  h1 { font-size: 1.3rem; } p { color: #c9bfb2; }
+  button { font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 24px; background: #44786e; color: #fff; }
+  .box { margin: 16px 0; padding: 12px; border-radius: 12px; background: #3b3631; }
+  .big { font-size: 1.4rem; font-weight: 700; }
+  #tray { position: relative; width: 240px; height: 240px; margin: 16px auto; border-radius: 50%; background: #3b3631; box-shadow: inset 0 4px 12px #000; }
+  #ball { position: absolute; left: 100px; top: 100px; width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #999 60%, #555); }
+</style></head><body>
+<h1>Tilt test</h1>
+<p>Tap Start, then tilt your phone and twist it flat on a table like a steering wheel. Tell Claude what the two boxes say.</p>
+<button id="go">Start</button>
+<div class="box">Tilt: <span id="tilt" class="big">not started</span><br><small id="tiltn"></small></div>
+<div class="box">Twist: <span id="twist" class="big">not started</span><br><small id="twistn"></small></div>
+<div id="tray"><div id="ball"></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+let gotTilt = false, gotTwist = false;
+function onTilt(e) {
+  if (e.beta == null && e.gamma == null) return;
+  gotTilt = true;
+  $('tilt').textContent = 'WORKING';
+  $('tiltn').textContent = `forward/back ${Math.round(e.beta)}°, left/right ${Math.round(e.gamma)}°`;
+  const x = Math.max(-1, Math.min(1, e.gamma / 45)), y = Math.max(-1, Math.min(1, (e.beta - 20) / 45));
+  $('ball').style.transform = `translate(${x * 90}px, ${y * 90}px)`;
+}
+function onTwist(e) {
+  const r = e.rotationRate;
+  if (!r || r.alpha == null) return;
+  gotTwist = true;
+  $('twist').textContent = 'WORKING';
+  $('twistn').textContent = `turning ${Math.round(r.alpha)}°/s`;
+}
+$('go').addEventListener('click', async () => {
+  try {
+    for (const E of [window.DeviceOrientationEvent, window.DeviceMotionEvent]) {
+      if (E && typeof E.requestPermission === 'function') await E.requestPermission();
+    }
+  } catch (err) { $('tilt').textContent = 'permission refused'; }
+  if (!window.DeviceOrientationEvent) $('tilt').textContent = 'NOT AVAILABLE';
+  if (!window.DeviceMotionEvent) $('twist').textContent = 'NOT AVAILABLE';
+  addEventListener('deviceorientation', onTilt);
+  addEventListener('devicemotion', onTwist);
+  $('tilt').textContent = $('twist').textContent = 'waiting...';
+  setTimeout(() => {
+    if (!gotTilt) $('tilt').textContent = 'NO READINGS';
+    if (!gotTwist) $('twist').textContent = 'NO READINGS';
+  }, 3000);
+});
+</script></body></html>

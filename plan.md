@@ -39,7 +39,22 @@ accepted for now
        is still there after closing the app.
   - Not included: a different colour on each arm, choosing any colour
     you like from a colour wheel, glowing or light-up spinners.
-- F13 [pending] Spin by tilting the phone (short throwaway phone test first)
+- F13 [pending] Spin by tilting the phone (minor, light testing; throwaway
+  test on the owner's phone 2026-12-03: motion readings work)
+  - You'll be able to switch on "Motion" in the Style panel, then make
+    the spinner move by moving your phone: twist the phone quickly (like
+    a steering wheel) to wind the spinner up, and tilt the phone left or
+    right to keep giving it a gentle push that way. Flicking still works
+    as before. Motion is off until you switch it on.
+  - Done when (on your phone):
+    1. With Motion on, a quick twist of the phone sets the spinner going,
+       and a harder twist spins it faster.
+    2. Holding the phone tilted keeps it turning gently that way; flat,
+       it coasts and stops as usual.
+    3. With Motion off, moving the phone does nothing; your choice is
+       remembered, and nothing happens while the app is in the background.
+  - Not included: shaking to stop it, motion in the other modules,
+    spinning while the screen is off.
 - F14 [pending] Several spinners on screen at once
 
 ## Phase 3 — More modules (original size: 3 features)

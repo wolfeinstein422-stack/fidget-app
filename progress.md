@@ -27,8 +27,8 @@ _Last updated: 2 December 2026_
 
 ## Next
 - F12 Records and challenges moved to the last phase (owner, 2026-12-03).
-- Next: F13 Spin by tilting the phone. First a throwaway tilt test page
-  (experiments/tilt-test.html, delete after) for the owner's phone.
+- F13 Spin by tilting: throwaway tilt test worked on the owner's phone
+  (page deleted). Plan written, waiting for the owner's OK.
 
 ## Open questions
 - none
